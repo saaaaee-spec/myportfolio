@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>성탄 말씀 암송 연습</title>
+<meta name="claude:search" content="성경 구절 11개를 소리 내어 암송하면 음성이 글자로 받아 적히고, 원문과 한 글자씩 비교해 빠뜨리거나 틀린 글자를 표시해 주는 암송 연습 도구입니다. 첫 글자 힌트, 빈칸 힌트, 무작위 출제, 구절별 기록과 오답 노트가 있습니다. 초록과 빨강의 성탄 카드 느낌의 화면입니다. 말씀 암송, 성경 암기 카드, 받아쓰기 채점기와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 따뜻하지만 차분한 연습 도구. 실수는 분명하게, 칭찬은 짧게.
+   IDEA: 성탄 카드에 손으로 적어 보는 암송 카드.
+   PICTURE: 가운데 큰 암송 카드. 마이크 버튼과 받아 적힌 글, 채점 결과가 원문 위에 바로 표시됨.
+   COLOUR and TYPE: 전나무 초록 바탕, 크랜베리 빨강 강조, 금색 포인트. 말씀은 Gowun Batang, 화면 글자는 Gowun Dodum.
+   LAYOUT: 초록 머리띠(제목, D-day), 탭, 설정 줄, 구절 칩, 암송 카드 한 열. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ea,#0e1c15);--card:light-dark(#fffdf7,#15281e);--ink:light-dark(#1c2a22,#eef2ea);
+--mute:light-dark(#5b6a60,#a9b8ad);--line:light-dark(#e3dccb,#2a4235);--pine:#1f4d3a;--pine2:#173d2e;
+--red:light-dark(#b3261e,#ff7a6e);--redbtn:#b3261e;--gold:light-dark(#9a6f1c,#e7b84a);
+--ok:light-dark(#2e7d4f,#7fd39f);--okbg:light-dark(#e3f3e8,#1d3a2a);
+--miss:light-dark(#b3261e,#ff8a80);--missbg:light-dark(#fde4e1,#4a1f1c);
+--xtra:light-dark(#7a5000,#f3c76a);--xtrabg:light-dark(#fff0c7,#46380f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--pine);color:#f4efe0;padding:22px max(5vw,16px) 18px;position:relative;overflow:hidden}
+header .in{max-width:860px;margin:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font:700 clamp(26px,5vw,36px)/1.1 "Gowun Batang",serif;margin:0;text-wrap:balance}
+header p{margin:4px 0 0;color:#cfdccf;font-size:15px}
+.dday{margin-left:auto;text-align:right}
+.dday b{display:block;font:700 clamp(28px,6vw,40px)/1 "Gowun Batang",serif;color:#f1c75b}
+.dday span{font-size:14px;color:#cfdccf}
+.sprig{position:absolute;right:-20px;top:-26px;width:150px;opacity:.22;pointer-events:none}
+@media(max-width:600px){.sprig{width:96px;opacity:.14}}
+main{max-width:860px;margin:auto;padding:16px max(4vw,12px) 60px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:14px}
+.tab{border:0;background:none;padding:12px 16px;min-height:44px;font-size:17px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--red);font-weight:700}
+.view{display:none}.view.on{display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.opts label{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mute)}
+select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:4px 8px;font-size:16px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--pine)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;min-height:40px;font-size:15px;display:flex;align-items:center;gap:6px}
+.chip[aria-current=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.chip.done i{background:#3fae6a}.chip.try i{background:#e0533f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3.5vw,28px);box-shadow:0 10px 30px -18px #1f4d3a66}
+.ask{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ask h2{font:700 clamp(30px,6vw,44px)/1.1 "Gowun Batang",serif;margin:0;color:var(--pine)}
+:root[data-theme=dark] .ask h2{color:#9fd8b8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ask h2{color:#9fd8b8}}
+.ask .ref{font-size:18px;color:var(--red);font-weight:700}
+.ask .num{margin-left:auto;font-size:14px;color:var(--mute)}
+.sub{color:var(--mute);font-size:15px;margin:6px 0 0}
+.hint{font:400 19px/1.9 "Gowun Batang",serif;margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:light-dark(#f4efe2,#1b3226);word-break:keep-all}
+.hint:empty{display:none}
+.hint .bl{display:inline-block;border-bottom:2px solid var(--gold);color:transparent;letter-spacing:.05em;user-select:none}
+.hint .dot{color:var(--mute);opacity:.6}
+.rec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;margin-top:18px}
+.mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--redbtn);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px #b3261e;position:relative}
+.mic svg{width:32px;height:32px}
+.mic.on{background:var(--pine)}
+.mic.on::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid #e0533f;animation:pulse 1.3s ease-out infinite}
+.mic:disabled{opacity:.45;cursor:not-allowed}
+@keyframes pulse{from{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.mic.on::after{animation:none}}
+.miclbl{font-size:13px;color:var(--mute);text-align:center;margin:6px -8px 0;width:92px;line-height:1.35}
+.rec>div:first-child{display:flex;flex-direction:column;align-items:center}
+textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font:400 18px/1.7 "Gowun Batang",serif}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.note.warn{color:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.btn.pri{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:700}
+.result{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.result:empty{display:none}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.score b{font:700 clamp(34px,7vw,48px)/1 "Gowun Batang",serif;color:var(--red)}
+.score b.perfect{color:var(--ok)}
+.score span{font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.fact{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.fact.bad{border-color:var(--miss);color:var(--miss)}.fact.good{border-color:var(--ok);color:var(--ok)}
+.diff{font:400 20px/2 "Gowun Batang",serif;word-break:keep-all;padding:12px 14px;border-radius:12px;background:var(--bg)}
+.diff .m{color:var(--miss);background:var(--missbg);text-decoration:underline wavy;text-underline-offset:5px;font-weight:700;border-radius:3px}
+.diff .x{color:var(--xtra);background:var(--xtrabg);text-decoration:line-through;border-radius:3px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend .m,.legend .x{padding:0 4px}
+.legend .m{color:var(--miss);background:var(--missbg);text-decoration:underline wavy}
+.legend .x{color:var(--xtra);background:var(--xtrabg);text-decoration:line-through}
+.words{margin-top:10px;font-size:15px}
+.words em{font-style:normal;display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:8px;background:var(--missbg);color:var(--miss)}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.4fr);gap:10px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.row h3{margin:0;font-size:17px}.row h3 small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--pine)}
+.row .n{font-size:14px;color:var(--mute);white-space:nowrap}
+.row .ws{font-size:14px}
+.row .ws em{font-style:normal;display:inline-block;margin:2px 4px 2px 0;padding:1px 7px;border-radius:7px;background:var(--missbg);color:var(--miss)}
+.row .go{grid-column:1/-1;justify-self:start;min-height:40px;padding:6px 14px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.dday{margin-left:0;text-align:left}}
+.vs{display:grid;gap:12px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.vcard h3{margin:0 0 4px;font-size:17px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.vcard h3 span{color:var(--red);font-size:15px}
+.vcard h3 small{color:var(--gold);font-size:13px}
+.vcard p{font:400 18px/1.8 "Gowun Batang",serif;margin:4px 0 8px;word-break:keep-all}
+.vcard .btn{min-height:40px;padding:6px 14px;font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top p{margin:0;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<svg class="sprig" viewBox="0 0 120 120" aria-hidden="true"><g fill="#cfe8d4"><path d="M60 60C40 40 18 44 8 30c20 0 38 4 52 30z"/><path d="M60 60C80 40 102 44 112 30c-20 0-38 4-52 30z"/><path d="M60 60C52 34 64 14 60 2c-8 16-12 36 0 58z"/></g><g fill="#e0533f"><circle cx="54" cy="66" r="7"/><circle cx="68" cy="68" r="7"/><circle cx="61" cy="78" r="7"/></g></svg>
+<div class="in">
+<div><h1>성탄 말씀 암송 연습</h1><p>소리 내어 말하면 받아 적고, 원문과 한 글자씩 맞춰 봅니다</p></div>
+<div class="dday"><b id="dday">D-7</b><span id="dsub">12월 17일 암송 대회</span></div>
+</div>
+</header>
+<main>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="true" data-v="practice">연습</button>
+<button class="tab" role="tab" aria-selected="false" data-v="stats">기록·오답</button>
+<button class="tab" role="tab" aria-selected="false" data-v="texts">원문</button>
+</div>
+
+<section class="view on" id="practice">
+<div class="opts">
+<label>출제 <select id="order"><option value="seq">순서대로</option><option value="rand">무작위</option><option value="weak">약한 구절 먼저</option></select></label>
+<label>문제 <select id="ask"><option value="topic">주제어</option><option value="ref">장절</option><option value="both">주제어+장절</option></select></label>
+<label>힌트 <select id="hint"><option value="none">없음</option><option value="first">첫 글자</option><option value="b30">빈칸 30%</option><option value="b60">빈칸 60%</option><option value="full">전체 보기</option></select></label>
+<label><input type="checkbox" id="useref"> 장절도 말하기</label>
+<label><input type="checkbox" id="auto"> 멈추면 바로 채점</label>
+</div>
+<div class="chips" id="chips"></div>
+<div class="card">
+<div class="ask"><h2 id="qTitle">방향</h2><span class="ref" id="qRef"></span><span class="num" id="qNum">1 / 11</span></div>
+<p class="sub" id="qSub">구절을 처음부터 끝까지 말해 보세요.</p>
+<div class="hint" id="hintBox"></div>
+<div class="rec">
+<div><button class="mic" id="mic" aria-label="말하기 시작"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button><div class="miclbl" id="micLbl">눌러서 말하기</div></div>
+<div><textarea id="ans" placeholder="마이크를 누르고 말하면 여기에 받아 적힙니다. 직접 쓰거나 고칠 수도 있어요." aria-label="암송 내용"></textarea>
+<p class="note" id="micNote"></p></div>
+</div>
+<div class="btns">
+<button class="btn pri" id="gradeBtn">채점하기</button>
+<button class="btn" id="clearBtn">지우기</button>
+<button class="btn" id="peekBtn">원문 잠깐 보기</button>
+<button class="btn" id="nextBtn">다음 구절 →</button>
+</div>
+<div class="result" id="result" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="view" id="stats">
+<div class="top"><p id="sumLine">아직 기록이 없어요.</p><button class="btn" id="resetBtn">기록 지우기</button></div>
+<div class="rows" id="rows"></div>
+</section>
+
+<section class="view" id="texts">
+<div class="top"><p>사진의 구절을 옮겨 적은 원문입니다. 대회 원문과 한 번 대조해 보시고, 다른 곳이 있으면 고쳐 주세요. 채점은 고친 원문으로 합니다.</p></div>
+<div class="vs" id="vs"></div>
+</section>
+</main>
+
+<script>
+{
+const V=[
+{id:'v1',t:'방향',r:'잠언 20:24',x:'사람의 걸음은 여호와로 말미암나니 사람이 어찌 자기의 길을 알 수 있으랴'},
+{id:'v2',t:'책임감',r:'잠언 25:13',x:'충성된 사자는 그를 보낸 이에게 마치 추수하는 날에 얼음 냉수 같아서 능히 그 주인의 마음을 시원하게 하느니라'},
+{id:'v3',t:'바른생각',r:'시편 1:1-2',x:'복 있는 사람은 악인들의 꾀를 따르지 아니하며 죄인들의 길에 서지 아니하며 오만한 자들의 자리에 앉지 아니하고 오직 여호와의 율법을 즐거워하여 그의 율법을 주야로 묵상하는도다'},
+{id:'v4',t:'파종',r:'잠언 11:24-25',x:'흩어 구제하여도 더욱 부하게 되는 일이 있나니 과도히 아껴도 가난하게 될 뿐이니라. 구제를 좋아하는 자는 풍족하여질 것이요 남을 윤택하게 하는 자는 자기도 윤택하여지리라.'},
+{id:'v5',t:'절제',r:'잠언 13:3',x:'입을 지키는 자는 자기의 생명을 보전하나 입술을 크게 벌리는 자에게는 멸망이 오느니라'},
+{id:'v6',t:'인내',r:'잠언 25:15',x:'오래 참으면 관원도 설득할 수 있나니 부드러운 혀는 뼈를 꺾느니라'},
+{id:'v7',t:'하나님을 신뢰함',r:'잠언 11:28',x:'자기의 재물을 의지하는 자는 패망하려니와 의인은 푸른 잎사귀 같아서 번성하리라'},
+{id:'v8',t:'용서',r:'마태복음 6:14-15',x:'너희가 사람의 잘못을 용서하면 너희 하늘 아버지께서도 너희 잘못을 용서하시려니와 너희가 사람의 잘못을 용서하지 아니하면 너희 아버지께서도 너희 잘못을 용서하지 아니하시리라'},
+{id:'v9',t:'겸손',r:'잠언 18:12',x:'사람의 마음의 교만은 멸망의 선봉이요. 겸손은 존귀의 길잡이니라'},
+{id:'v10',t:'감정',r:'잠언 16:32',x:'노하기를 더디하는 자는 용사보다 낫고 자기의 마음을 다스리는 자는 성을 빼앗는 자보다 나으니라'},
+{id:'v11',t:'바운더리',r:'마태복음 7:12',x:'그러므로 무엇이든지 남에게 대접을 받고자 하는 대로 너희도 남을 대접하라 이것이 율법이요 선지자니라'}
+];
+const KEY='xmasVerse.v1';
+const DEF={order:'seq',ask:'topic',hint:'none',ref:true,auto:true};
+let S={stats:{},edits:{},set:{...DEF},cur:0};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S.stats=o.stats||{};S.edits=o.edits||{};S.set={...DEF,...(o.set||{})};S.cur=Math.min(Math.max(o.cur|0,0),V.length-1)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const txt=v=>S.edits[v.id]||v.x;
+const st=v=>S.stats[v.id]||(S.stats[v.id]={n:0,p:0,streak:0,last:null,best:0,lp:false,missed:{}});
+let cur=S.cur,mask=null,peekT=null;
+
+/* D-day */
+{const d=new Date(),t0=new Date(d.getFullYear(),d.getMonth(),d.getDate()),dd=Math.round((new Date(2026,11,17)-t0)/864e5);
+$('#dday').textContent=dd>0?'D-'+dd:dd===0?'오늘':'완료';if(dd===0)$('#dsub').textContent='오늘이 암송 대회 날!';if(dd<0)$('#dsub').textContent='12월 17일 대회가 끝났어요';}
+
+/* 설정 */
+const sel={order:$('#order'),ask:$('#ask'),hint:$('#hint')};
+for(const k in sel){sel[k].value=S.set[k];sel[k].onchange=()=>{S.set[k]=sel[k].value;save();if(k==='hint')mask=null;renderQ()}}
+$('#useref').checked=S.set.ref;$('#useref').onchange=e=>{S.set.ref=e.target.checked;save();renderQ()};
+$('#auto').checked=S.set.auto;$('#auto').onchange=e=>{S.set.auto=e.target.checked;save()};
+
+/* 탭 */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
+document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===b.dataset.v));
+if(b.dataset.v==='stats')renderStats();if(b.dataset.v==='texts')renderTexts();});
+
+/* 문제 화면 */
+function renderChips(){$('#chips').innerHTML=V.map((v,i)=>{const s=S.stats[v.id];const c=s&&s.n?(s.lp?'done':'try'):'';return `<button class="chip ${c}" data-i="${i}" ${i===cur?'aria-current="true"':''}><i></i>${esc(v.t)}</button>`}).join('');
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+const a=$('.chip[aria-current=true]');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'});}
+function hintHTML(v){const h=S.set.hint,w=txt(v).split(/\s+/).filter(Boolean);
+if(h==='none')return '';if(h==='full')return esc(txt(v));
+if(h==='first')return w.map(x=>{const a=[...x];return esc(a[0])+'<span class="dot">'+'·'.repeat(a.length-1)+'</span>'}).join(' ');
+const r=h==='b30'?.3:.6;if(!mask||mask.length!==w.length){mask=w.map(()=>Math.random()<r);if(!mask.some(Boolean))mask[Math.floor(Math.random()*w.length)]=true}
+return w.map((x,i)=>mask[i]?`<span class="bl">${esc(x)}</span>`:esc(x)).join(' ');}
+function renderQ(){const v=V[cur],a=S.set.ask;
+$('#qTitle').textContent=a==='ref'?v.r:v.t;$('#qRef').textContent=a==='both'?v.r:'';
+$('#qNum').textContent=(cur+1)+' / '+V.length;
+$('#qSub').textContent=a==='ref'?'이 장절의 구절을 말해 보세요.':S.set.ref?'구절을 말하고, 끝에 장절까지 말해 보세요.':'구절을 처음부터 끝까지 말해 보세요.';
+$('#hintBox').innerHTML=hintHTML(v);renderChips();}
+function go(i){stopMic();cur=i;S.cur=i;save();mask=null;$('#ans').value='';$('#result').innerHTML='';renderQ();}
+function next(){const o=S.set.order;let i;
+if(o==='seq')i=(cur+1)%V.length;
+else if(o==='rand'){do{i=Math.floor(Math.random()*V.length)}while(i===cur&&V.length>1)}
+else{const sc=V.map((v,k)=>{const s=S.stats[v.id];return{k,s:s&&s.n?(s.lp?100+s.streak*10:0)+(s.last||0):-1}}).filter(o=>o.k!==cur).sort((a,b)=>a.s-b.s);i=sc[0].k}
+go(i);}
+
+/* 장절 인식 */
+const BOOKS={'잠언':'잠언','시편':'시편','마태복음':'마태복음','마태':'마태복음'};
+function splitRef(s){const m=s.match(/(잠언|시편|마태\s*복음|마태)[\s,]*((?:\d+\s*(?:장|편|절|:|：|에서|부터|까지|~|-|–|,|\.|\s)*)+)/);
+if(!m)return{body:s,ref:null};return{body:s.replace(m[0],' '),ref:{book:BOOKS[m[1].replace(/\s/g,'')],nums:(m[2].match(/\d+/g)||[]).map(Number)}};}
+function refText(r){return r.book+' '+r.nums.join(r.nums.length>2?'·':':')}
+function refOk(r,v){const b=v.r.split(' ')[0],n=(v.r.match(/\d+/g)||[]).map(Number);return r.book===b&&r.nums.join()===n.join()}
+
+/* 글자 비교 */
+const STRIP=/[.,!?·"'“”‘’()\[\]~\-–:;。、…]/;
+function prep(s){const ch=[],sp=[],wi=[];let w=0,pend=false;for(const c of s){if(/\s/.test(c)){pend=true;continue}if(STRIP.test(c))continue;if(pend&&ch.length)w++;sp.push(pend&&ch.length>0);wi.push(w);ch.push(c);pend=false}return{ch,sp,wi}}
+function lcs(a,b){const n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+const ops=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){ops.push(['e',i]);i++;j++}else if(L[i+1][j]>=L[i][j+1])ops.push(['d',i++]);else ops.push(['i',j++])}
+while(i<n)ops.push(['d',i++]);while(j<m)ops.push(['i',j++]);return ops}
+
+function grade(){const v=V[cur],raw=$('#ans').value.trim();
+if(!raw){$('#result').innerHTML='<p class="note warn">먼저 마이크를 누르고 말하거나 직접 적어 주세요.</p>';return}
+let body=raw,rOk=null,rGot=null;
+if(S.set.ref){const s=splitRef(raw);body=s.body;rGot=s.ref;rOk=s.ref?refOk(s.ref,v):false}
+const o=prep(txt(v)),u=prep(body),ops=lcs(o.ch,u.ch);
+let eq=0,miss=0,xtra=0,last=-1,prev='',sub=false,html='',run='',cls='',ex='';const bad=new Set(),extras=[];
+const flush=()=>{if(run)html+=cls?`<span class="${cls}">${esc(run)}</span>`:esc(run);run=''};
+const put=(c,t)=>{if(c!==cls){flush();cls=c}run+=t};
+const nxt=new Array(ops.length);for(let q=ops.length-1,n;q>=0;q--){nxt[q]=n;if(ops[q][0]!=='i')n=ops[q][1]}
+ops.forEach(([k,x],q)=>{
+if(k==='i'){xtra++;const nk=nxt[q],edge=nk===undefined||o.sp[nk]||last<0;
+if(prev==='d')bad.add(o.wi[last]);
+else if(edge){if(prev!=='i'&&last>=0&&nk!==undefined){flush();cls='';html+=' '}}
+else bad.add(o.wi[nk]);
+if(prev==='d')sub=true;else if(prev!=='i')sub=false;if(!sub)ex+=u.ch[x];put('x',u.ch[x]);prev='i';return}
+if(ex){extras.push(ex);ex=''}
+if(o.sp[x]){flush();cls='';html+=' '}
+if(k==='e'){eq++;put('',o.ch[x])}else{miss++;bad.add(o.wi[x]);put('m',o.ch[x])}last=x;prev=k});
+if(ex)extras.push(ex);
+flush();
+const acc=Math.round(100*eq/(o.ch.length+xtra)),perfect=!miss&&!xtra&&rOk!==false;
+const words=[];o.ch.forEach((c,i)=>{(words[o.wi[i]]=words[o.wi[i]]||[]).push(c)});
+const badW=[...bad].filter(i=>words[i]).map(i=>words[i].join(''));
+const s=st(v);s.n++;s.last=acc;s.best=Math.max(s.best,acc);s.lp=perfect;
+if(perfect){s.p++;s.streak++}else s.streak=0;
+for(const w of badW)s.missed[w]=(s.missed[w]||0)+1;
+for(const w of extras)s.missed['+'+w]=(s.missed['+'+w]||0)+1;
+if(S.set.ref&&rOk===false)s.missed['(장절)']=(s.missed['(장절)']||0)+1;
+save();renderChips();
+let rf='';if(S.set.ref)rf=rOk?`<span class="fact good">장절 맞음 · ${esc(v.r)}</span>`:rGot?`<span class="fact bad">장절 틀림 · 들은 것: ${esc(refText(rGot))} → 정답: ${esc(v.r)}</span>`:`<span class="fact bad">장절을 못 들었어요 · 정답: ${esc(v.r)}</span>`;
+$('#result').innerHTML=`<div class="score"><b class="${perfect?'perfect':''}">${acc}점</b><span>${perfect?'한 글자도 틀리지 않았어요!':miss||xtra?'아래 표시된 곳을 확인하세요.':'본문은 완벽해요. 장절을 확인하세요.'}</span></div>
+<div class="facts"><span class="fact ${miss?'bad':'good'}">빠뜨리거나 틀린 원문 글자 ${miss}</span><span class="fact ${xtra?'bad':'good'}">잘못 말했거나 더 말한 글자 ${xtra}</span>${rf}${s.streak>1?`<span class="fact good">${s.streak}번 연속 완벽</span>`:''}</div>
+<div class="diff">${html}</div>
+<div class="legend"><span><span class="m">빨간 물결</span> 원문에 있는데 빠뜨렸거나 틀린 글자</span><span><span class="x">노란 취소선</span> 원문에 없는데 내가 말한 글자</span></div>
+${badW.length?`<p class="words">다시 볼 어절: ${badW.map(w=>`<em>${esc(w)}</em>`).join('')}</p>`:''}
+${extras.length?`<p class="words">원문에 없는 말: ${extras.map(w=>`<em>${esc(w)}</em>`).join('')}</p>`:''}
+<p class="note">음성 인식이 잘못 받아 적었을 수도 있어요. 입력 칸을 고친 뒤 다시 채점할 수 있어요. 띄어쓰기와 문장 부호는 채점하지 않습니다.</p>`;}
+
+/* 음성 입력 */
+const micB=$('#mic'),lbl=$('#micLbl'),note=$('#micNote'),ans=$('#ans');
+let mic=null,listening=false,base='',fin='',part='';
+const join=(a,b)=>a&&b?a.replace(/\s+$/,'')+' '+b.replace(/^\s+/,''):(a||'')+(b||'');
+const show=()=>{ans.value=join(join(base,fin),part);ans.scrollTop=ans.scrollHeight};
+function uiOn(){listening=true;micB.classList.add('on');micB.setAttribute('aria-label','멈추기');lbl.textContent='듣는 중 · 눌러서 멈춤'}
+function uiOff(){const was=listening;listening=false;micB.classList.remove('on');micB.setAttribute('aria-label','말하기 시작');lbl.textContent='눌러서 말하기';
+if(was&&S.set.auto&&ans.value.trim())grade()}
+function commit(){base=join(base,fin);fin='';part='';show()}
+function stopMic(){if(listening&&mic){mic.stop();listening=false;micB.classList.remove('on');lbl.textContent='눌러서 말하기'}}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function webMic(){let r=null,want=false;const android=/Android/i.test(navigator.userAgent);
+function make(){r=new SR();r.lang='ko-KR';r.interimResults=true;r.continuous=!android;r.maxAlternatives=1;
+r.onresult=e=>{let f='',p='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)f=join(f,t);else p=join(p,t)}fin=f;part=p;show()};
+r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;note.className='note warn';note.textContent='마이크 권한이 꺼져 있어요. 브라우저 주소창의 마이크 설정에서 허용해 주세요.'}
+else if(e.error==='network'){want=false;note.className='note warn';note.textContent='음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'}};
+r.onend=()=>{commit();if(want){try{r.start()}catch(e){want=false;uiOff()}}else uiOff()};}
+return{start(){want=true;make();try{r.start();uiOn()}catch(e){want=false;uiOff()}},stop(){want=false;if(r)r.stop()}}}
+function dictMic(d){d.onPartial(({text})=>{part=text||'';show()});d.onFinal(({text})=>{fin=join(fin,text||'');part='';show()});
+d.onState(({state,reason})=>{if(state==='listening')uiOn();else if(state==='idle'){commit();uiOff()}});
+return{start(){const p=d.start();uiOn();Promise.resolve(p).catch(err=>{uiOff();const m=String(err&&(err.code||err.message||err));
+note.className='note warn';note.textContent=/not_granted/.test(m)?'마이크 사용이 거부되었어요. 직접 쓰거나 휴대폰 키보드의 음성 입력을 써 주세요.':'음성 입력을 시작하지 못했어요. 다시 눌러 보세요.'})},stop(){Promise.resolve(d.stop()).catch(()=>{})}}}
+function noMic(){mic=null;micB.disabled=true;lbl.textContent='음성 입력 불가';note.className='note';
+note.textContent='이 화면에서는 음성 입력을 쓸 수 없어요. Chrome이나 휴대폰 브라우저에서 열거나, 입력 칸을 누른 뒤 휴대폰 키보드의 마이크 버튼으로 말해 보세요.'}
+micB.onclick=()=>{if(!mic)return;if(listening){mic.stop();return}
+base=ans.value.trim();fin='';part='';note.className='note';note.textContent='';mic.start()};
+{const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const cu=window.claude&&typeof window.claude.use==='function'?window.claude.use:null;
+if(inFrame&&cu){micB.disabled=true;lbl.textContent='준비 중…';
+Promise.resolve(cu('dictation')).then(d=>{if(d){mic=dictMic(d);micB.disabled=false;lbl.textContent='눌러서 말하기'}else noMic()}).catch(noMic)}
+else if(SR){mic=webMic()}else noMic();}
+
+/* 버튼 */
+$('#gradeBtn').onclick=()=>{stopMic();grade()};
+$('#clearBtn').onclick=()=>{stopMic();ans.value='';base='';$('#result').innerHTML='';ans.focus()};
+$('#nextBtn').onclick=next;
+$('#peekBtn').onclick=()=>{const h=$('#hintBox');clearTimeout(peekT);h.textContent=txt(V[cur])+'  ('+V[cur].r+')';peekT=setTimeout(()=>{h.innerHTML=hintHTML(V[cur])},4000)};
+ans.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();grade()}});
+
+/* 기록 */
+function renderStats(){const tried=V.filter(v=>S.stats[v.id]&&S.stats[v.id].n),ok=V.filter(v=>S.stats[v.id]&&S.stats[v.id].lp);
+$('#sumLine').textContent=tried.length?`최근 시도에서 완벽했던 구절 ${ok.length} / ${V.length} · 연습한 구절 ${tried.length}개`:'아직 기록이 없어요. 연습 탭에서 시작해 보세요.';
+$('#rows').innerHTML=V.map((v,i)=>{const s=S.stats[v.id]||{n:0,p:0,last:null,missed:{},streak:0};const ws=Object.entries(s.missed||{}).sort((a,b)=>b[1]-a[1]).slice(0,6);
+return `<div class="row"><h3>${esc(v.t)}<small>${esc(v.r)}</small></h3><div><div class="n">${s.n?`최근 ${s.last}점 · ${s.n}번 중 ${s.p}번 완벽${s.streak>1?` · ${s.streak}연속`:''}`:'아직 안 함'}</div><div class="meter"><i style="width:${s.last||0}%"></i></div></div>
+<div class="ws">${ws.length?ws.map(([w,c])=>`<em>${esc(w[0]==='+'?w.slice(1)+' (더 말함)':w)} ×${c}</em>`).join(''):`<span class="n">${s.n?'틀린 어절 없음':''}</span>`}</div><button class="btn go" data-i="${i}">이 구절 연습하기</button></div>`}).join('');
+document.querySelectorAll('.row .go').forEach(b=>b.onclick=()=>{document.querySelector('.tab[data-v=practice]').click();go(+b.dataset.i)});}
+let resetArm=null;$('#resetBtn').onclick=e=>{const b=e.currentTarget;if(!resetArm){b.textContent='정말 지울까요? 한 번 더 누르세요';resetArm=setTimeout(()=>{resetArm=null;b.textContent='기록 지우기'},3500);return}
+clearTimeout(resetArm);resetArm=null;b.textContent='기록 지우기';S.stats={};save();renderStats();renderChips()};
+
+/* 원문 */
+function renderTexts(){$('#vs').innerHTML=V.map((v,i)=>`<div class="vcard" data-i="${i}"><h3>${esc(v.t)} <span>${esc(v.r)}</span>${S.edits[v.id]?'<small>고친 원문</small>':''}</h3><p>${esc(txt(v))}</p><button class="btn ed">고치기</button></div>`).join('');
+document.querySelectorAll('.vcard .ed').forEach(b=>b.onclick=()=>{const c=b.closest('.vcard'),v=V[+c.dataset.i];
+c.querySelector('p').outerHTML=`<textarea>${esc(txt(v))}</textarea>`;b.outerHTML=`<div class="btns"><button class="btn pri sv">저장</button><button class="btn cc">취소</button>${S.edits[v.id]?'<button class="btn rs">사진 원문으로 되돌리기</button>':''}</div>`;
+c.querySelector('.sv').onclick=()=>{const t=c.querySelector('textarea').value.trim().replace(/\s+/g,' ');if(t&&t!==v.x)S.edits[v.id]=t;else delete S.edits[v.id];save();mask=null;renderTexts();renderQ()};
+c.querySelector('.cc').onclick=renderTexts;const rs=c.querySelector('.rs');if(rs)rs.onclick=()=>{delete S.edits[v.id];save();mask=null;renderTexts();renderQ()};});}
+
+renderQ();
+}
+</script>
+</body>
+</html>
