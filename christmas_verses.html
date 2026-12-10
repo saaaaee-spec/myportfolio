@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>성탄 말씀 암송 연습</title>
-<meta name="claude:search" content="성경 구절 11개를 소리 내어 암송하면 음성이 글자로 받아 적히고, 원문과 한 글자씩 비교해 빠뜨리거나 틀린 글자를 표시해 주는 암송 연습 도구입니다. 첫 글자·빈칸 힌트, 실전 모의 대회, 장절·주제어 퀴즈, 오늘 복습 일정, 구절별 기록과 오답 노트가 있습니다. 초록과 빨강의 성탄 카드 느낌의 화면입니다. 말씀 암송, 성경 암기 카드, 받아쓰기 채점기와 비슷합니다.">
+<meta name="claude:search" content="성경 구절 11개를 소리 내어 암송하면 음성이 글자로 받아 적히고, 원문과 한 글자씩 비교해 빠뜨리거나 틀린 글자를 표시해 주는 암송 연습 도구입니다. 첫 글자·초성·단계적 빈칸 힌트, 실전 모의 대회, 장절·주제어 퀴즈, 오늘 복습 일정, 구절별 기록과 오답 노트가 있습니다. 초록과 빨강의 성탄 카드 느낌의 화면입니다. 말씀 암송, 성경 암기 카드, 받아쓰기 채점기와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -145,6 +145,21 @@ audio{width:100%;margin-top:8px}
 .plan li.now{color:var(--ink);font-weight:700}.plan li.now::marker{color:var(--red)}
 .plan .runs{margin-top:10px;font-size:14px;color:var(--mute)}
 .vcard .tip{margin:0 0 10px}
+.hhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 8px;font:700 14px/1.4 "Gowun Dodum",sans-serif;color:var(--pine)}
+:root[data-theme=dark] .hhead{color:#9fd8b8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hhead{color:#9fd8b8}}
+.hhead .bar5{display:flex;gap:3px}.hhead .bar5 i{width:18px;height:6px;border-radius:3px;background:var(--line)}.hhead .bar5 i.on{background:var(--red)}
+.lvb{min-height:34px;padding:2px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:14px "Gowun Dodum",sans-serif;color:var(--ink)}
+.lvb:disabled{opacity:.4;cursor:default}
+.hhead .sp{margin-left:auto;display:flex;gap:6px}
+.hint .bl.cho{color:var(--mute);letter-spacing:.12em;padding:0 2px}
+.hint .ch{color:var(--pine);letter-spacing:.08em}
+:root[data-theme=dark] .hint .ch{color:#9fd8b8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hint .ch{color:#9fd8b8}}
+.hint .rv{font-weight:700;border-radius:3px;padding:0 1px}.hint .rv.ok{color:var(--ok)}.hint .rv.no{color:var(--miss);background:var(--missbg);text-decoration:underline wavy;text-underline-offset:5px}
+.chip small{font-size:12px;opacity:.8}
+.lvmsg{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--okbg);font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lvmsg.stay{background:var(--xtrabg)}
+#bchoWrap[hidden]{display:none}
+select{max-width:100%}
 </style>
 </head>
 <body>
@@ -169,7 +184,8 @@ audio{width:100%;margin-top:8px}
 <div class="opts" id="opts">
 <label>출제 <select id="order"><option value="seq">순서대로</option><option value="rand">무작위</option><option value="weak">약한 구절 먼저</option><option value="due">오늘 복습할 구절</option></select></label>
 <label>문제 <select id="ask"><option value="topic">주제어</option><option value="ref">장절</option><option value="both">주제어+장절</option></select></label>
-<label>힌트 <select id="hint"><option value="none">없음</option><option value="first">첫 글자</option><option value="b30">빈칸 30%</option><option value="b60">빈칸 60%</option><option value="weak">틀렸던 곳만 빈칸</option><option value="full">전체 보기</option></select></label>
+<label>힌트 <select id="hint"><option value="none">없음</option><optgroup label="단계 연습"><option value="step">단계적 빈칸 (1~5단계)</option><option value="ladder">힌트 사다리 (전체→없음)</option></optgroup><optgroup label="힌트 하나만"><option value="first">첫 글자</option><option value="cho">초성</option><option value="b30">빈칸 30%</option><option value="b60">빈칸 60%</option><option value="weak">틀렸던 곳만 빈칸</option><option value="full">전체 보기</option></optgroup></select></label>
+<label id="bchoWrap"><input type="checkbox" id="bcho"> 빈칸에 초성 표시</label>
 <label><input type="checkbox" id="useref"> 장절도 말하기</label>
 <label><input type="checkbox" id="auto"> 멈추면 바로 채점</label>
 <label id="recWrap" hidden><input type="checkbox" id="recme"> 내 목소리 녹음</label>
@@ -235,7 +251,7 @@ const V=[
 {id:'v11',t:'바운더리',r:'마태복음 7:12',x:'그러므로 무엇이든지 남에게 대접을 받고자 하는 대로 너희도 남을 대접하라 이것이 율법이요 선지자니라',w:'"받고자 하는 대로", "너희도 남을 대접하라", "율법이요 선지자니라".'}
 ];
 const KEY='xmasVerse.v1';
-const DEF={order:'seq',ask:'topic',hint:'none',ref:true,auto:true,rec:false};
+const DEF={order:'seq',ask:'topic',hint:'none',ref:true,auto:true,rec:false,bcho:false};
 let S={stats:{},edits:{},set:{...DEF},cur:0,days:{},runs:[],qz:{n:0,c:0}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S.stats=o.stats||{};S.edits=o.edits||{};S.days=o.days||{};S.runs=o.runs||[];S.qz=o.qz||{n:0,c:0};S.set={...DEF,...(o.set||{})};S.cur=Math.min(Math.max(o.cur|0,0),V.length-1)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -243,7 +259,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const txt=v=>S.edits[v.id]||v.x;
 const st=v=>S.stats[v.id]||(S.stats[v.id]={n:0,p:0,streak:0,last:null,best:0,lp:false,missed:{}});
-let cur=S.cur,mask=null,peekT=null,R=null,flash='';
+let cur=S.cur,rank={},shown=null,peekT=null,R=null,flash='';
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TODAY=ds(new Date()),EVE='2026-12-16',CONTEST='2026-12-17';
 const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
@@ -260,8 +276,9 @@ $('#dday').textContent=dd>0?'D-'+dd:dd===0?'오늘':'완료';if(dd===0)$('#dsub'
 
 /* 설정 */
 const sel={order:$('#order'),ask:$('#ask'),hint:$('#hint')};
-for(const k in sel){sel[k].value=S.set[k];sel[k].onchange=()=>{S.set[k]=sel[k].value;save();if(k==='hint')mask=null;renderQ()}}
+for(const k in sel){sel[k].value=S.set[k];sel[k].onchange=()=>{S.set[k]=sel[k].value;save();if(k==='hint')rank={};renderQ()}}
 $('#useref').checked=S.set.ref;$('#useref').onchange=e=>{S.set.ref=e.target.checked;save();renderQ()};
+$('#bcho').checked=S.set.bcho;$('#bcho').onchange=e=>{S.set.bcho=e.target.checked;save();renderHint(V[cur])};
 $('#auto').checked=S.set.auto;$('#auto').onchange=e=>{S.set.auto=e.target.checked;save()};
 
 /* 탭 */
@@ -271,28 +288,52 @@ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===b.d
 if(b.dataset.v==='stats')renderStats();if(b.dataset.v==='quiz'&&!QZ)newQ();if(b.dataset.v==='texts')renderTexts();});
 
 /* 문제 화면 */
-function renderChips(){$('#chips').innerHTML=V.map((v,i)=>{const s=S.stats[v.id];const c=s&&s.n?(s.lp?'done':'try'):'';return `<button class="chip ${c}" data-i="${i}" ${i===cur?'aria-current="true"':''}><i></i>${esc(v.t)}</button>`}).join('');
+function renderChips(){$('#chips').innerHTML=V.map((v,i)=>{const s=S.stats[v.id];const c=s&&s.n?(s.lp?'done':'try'):'';return `<button class="chip ${c}" data-i="${i}" ${i===cur?'aria-current="true"':''}><i></i>${esc(v.t)}${R?'':S.set.hint==='step'?`<small>${stepOf(v)}단계</small>`:S.set.hint==='ladder'?`<small>${ladOf(v)+1}/5</small>`:''}</button>`}).join('');
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(+b.dataset.i));
 const a=$('.chip[aria-current=true]');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'});}
-function hintHTML(v){const h=R?'none':S.set.hint,w=txt(v).split(/\s+/).filter(Boolean);
-if(h==='none')return '';if(h==='full')return esc(txt(v));
-if(h==='first')return w.map(x=>{const a=[...x];return esc(a[0])+'<span class="dot">'+'·'.repeat(a.length-1)+'</span>'}).join(' ');
-let pre='';
-if(h==='weak'){const ms=new Set(Object.keys((S.stats[v.id]||{}).missed||{}).filter(k=>k[0]!=='+'&&k[0]!=='(').map(norm));
-const m=w.map(x=>ms.has(norm(x)));if(m.some(Boolean))return w.map((x,i)=>m[i]?`<span class="bl">${esc(x)}</span>`:esc(x)).join(' ');
-pre='<span class="dot">아직 이 구절에서 틀린 어절이 없어서 빈칸 30%로 보여 드려요.</span><br>'}
-const r=h==='b60'?.6:.3;if(!mask||mask.length!==w.length){mask=w.map(()=>Math.random()<r);if(!mask.some(Boolean))mask[Math.floor(Math.random()*w.length)]=true}
-return pre+w.map((x,i)=>mask[i]?`<span class="bl">${esc(x)}</span>`:esc(x)).join(' ');}
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=w=>[...w].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
+const LV=[.2,.4,.6,.8,1],LAD=['전체 보기','빈칸 50%','초성','첫 글자','힌트 없음'],LADS=['full','b50','cho','first','none'];
+const words=v=>txt(v).split(/\s+/).filter(Boolean);
+const missedSet=v=>new Set(Object.keys((S.stats[v.id]||{}).missed||{}).filter(k=>k[0]!=='+'&&k[0]!=='(').map(norm));
+const stepOf=v=>Math.min(Math.max(((S.stats[v.id]||{}).lv)||1,1),5);
+const ladOf=v=>Math.min(Math.max(((S.stats[v.id]||{}).ld)||0,0),4);
+function getRank(v,w){let r=rank[v.id];if(r&&r.length===w.length)return r;const ms=missedSet(v),idx=shuffle(w.map((x,i)=>i));
+r=[...idx.filter(i=>ms.has(norm(w[i]))),...idx.filter(i=>!ms.has(norm(w[i])))];return rank[v.id]=r}
+const take=(v,w,p)=>new Set(getRank(v,w).slice(0,Math.max(1,Math.round(w.length*p))));
+const bar5=(n)=>'<span class="bar5">'+[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
+function renderHint(v){const h=R?'none':S.set.hint,w=words(v);let style=h,head='',pre='',masked=null;
+if(h==='ladder'){const l=ladOf(v);style=LADS[l];head=`<div class="hhead">${bar5(l+1)}힌트 사다리 ${l+1} / 5 · ${LAD[l]}<span class="sp"><button class="lvb" data-d="-1" ${l?'':'disabled'}>쉽게</button><button class="lvb" data-d="1" ${l<4?'':'disabled'}>어렵게</button></span></div>`}
+if(h==='step'){const l=stepOf(v);masked=take(v,w,LV[l-1]);head=`<div class="hhead">${bar5(l)}단계적 빈칸 ${l} / 5단계 · 빈칸 ${LV[l-1]*100}%<span class="sp"><button class="lvb" data-d="-1" ${l>1?'':'disabled'}>쉽게</button><button class="lvb" data-d="1" ${l<5?'':'disabled'}>어렵게</button></span></div>`}
+else if(style==='weak'){const ms=missedSet(v),m=new Set(w.map((x,i)=>i).filter(i=>ms.has(norm(w[i]))));
+if(m.size)masked=m;else{masked=take(v,w,.3);pre='<span class="dot">아직 이 구절에서 틀린 어절이 없어서 빈칸 30%로 보여 드려요.</span><br>'}}
+else if(style==='b30'||style==='b60'||style==='b50')masked=take(v,w,style==='b30'?.3:style==='b60'?.6:.5);
+shown={id:v.id,w,masked,style,head,pre};
+if(style==='none'&&!head){$('#hintBox').innerHTML='';return}
+$('#hintBox').innerHTML=head+pre+(style==='none'?'<span class="dot">힌트 없이 말해 보세요.</span>':style==='full'?esc(txt(v)):w.map((x,i)=>cell(x,i,null)).join(' '));}
+function cell(x,i,bad){const st=shown.style,hid=shown.masked?shown.masked.has(i):(st==='cho'||st==='first');
+if(bad&&hid)return `<span class="rv ${bad.has(i)?'no':'ok'}">${esc(x)}</span>`;
+if(shown.masked){if(!hid)return esc(x);return S.set.bcho&&S.set.hint!=='ladder'?`<span class="bl cho">${esc(cho(x))}</span>`:`<span class="bl">${esc(x)}</span>`}
+if(st==='cho')return `<span class="ch">${esc(cho(x))}</span>`;
+if(st==='first'){const a=[...x];return esc(a[0])+'<span class="dot">'+'·'.repeat(a.length-1)+'</span>'}
+return esc(x)}
+function revealHint(bad){if(!shown||shown.id!==V[cur].id||shown.style==='full')return;const st=shown.style;
+if(!shown.masked&&st!=='cho'&&st!=='first'&&st!=='none')return;
+if(st==='none'){if(!shown.head)return;$('#hintBox').innerHTML=shown.head+txt(V[cur]).split(/\s+/).filter(Boolean).map((x,i)=>`<span class="rv ${bad.has(i)?'no':'ok'}">${esc(x)}</span>`).join(' ');return}
+$('#hintBox').innerHTML=shown.head+shown.pre+shown.w.map((x,i)=>cell(x,i,bad)).join(' ')}
+$('#hintBox').addEventListener('click',e=>{const b=e.target.closest('.lvb');if(!b)return;const v=V[cur],s=st(v),d=+b.dataset.d;
+if(S.set.hint==='step')s.lv=Math.min(5,Math.max(1,stepOf(v)+d));else s.ld=Math.min(4,Math.max(0,ladOf(v)+d));save();retry()});
+function retry(){stopMic();clearAudio();$('#ans').value='';base='';$('#result').innerHTML='';renderHint(V[cur]);renderChips()}
 function renderQ(){const v=V[cur],a=S.set.ask;
 $('#qTitle').textContent=a==='ref'?v.r:v.t;$('#qRef').textContent=a==='both'?v.r:'';
 $('#qNum').textContent=R?'':(cur+1)+' / '+V.length;
 $('#qSub').textContent=a==='ref'?'이 장절의 구절을 말해 보세요.':S.set.ref?'구절을 말하고, 끝에 장절까지 말해 보세요.':'구절을 처음부터 끝까지 말해 보세요.';
-$('#hintBox').innerHTML=hintHTML(v);$('#tipBox').hidden=true;renderChips();renderToday();}
+renderHint(v);$('#bchoWrap').hidden=!['step','b30','b60','weak'].includes(S.set.hint);$('#tipBox').hidden=true;renderChips();renderToday();}
 function renderToday(){const d=S.days[TODAY]||{t:[],p:[]},due=dueList().length;
 $('#todayTxt').innerHTML=`오늘 복습할 구절 <b>${due}개</b> · 오늘 연습 ${d.t.length} / ${V.length} · 오늘 완벽 ${d.p.length} / ${V.length}`;
 const on=!!R;$('#today').hidden=on;$('#runbar').hidden=!on;$('#chips').hidden=on;$('#opts').hidden=on;$('#peekBtn').hidden=on;$('#tipBtn').hidden=on;
 if(on){$('#runTxt').textContent=`실전 모의 대회 · ${R.i+1} / ${R.ids.length} · 힌트 없음 · 한 번만 채점`;$('#nextBtn').textContent=R.i+1>=R.ids.length?'결과 보기':'다음 문제 →'}else $('#nextBtn').textContent='다음 구절 →';}
-function go(i){stopMic();clearAudio();cur=i;S.cur=i;save();mask=null;$('#ans').value='';base='';$('#result').innerHTML=flash?`<p class="note">${esc(flash)}</p>`:'';flash='';renderQ();}
+function go(i){stopMic();clearAudio();cur=i;S.cur=i;save();rank={};$('#ans').value='';base='';$('#result').innerHTML=flash?`<p class="note">${esc(flash)}</p>`:'';flash='';renderQ();}
 function next(){if(R){if(!R.res[R.i]){R.res[R.i]={k:cur,acc:0,perfect:false,skip:true};const sk=S.stats[V[cur].id];if(sk){sk.due=TODAY;sk.lp=false;save()}}R.i++;if(R.i>=R.ids.length){finishRun();return}go(R.ids[R.i]);return}
 const o=S.set.order;let i;
 if(o==='due'){const d=dueList().filter(k=>k!==cur);if(d.length){go(d[Math.floor(Math.random()*d.length)]);return}flash='오늘 복습할 구절을 모두 끝냈어요! 약한 구절부터 이어서 할게요.'}
@@ -349,9 +390,19 @@ if(S.set.ref&&rOk===false)s.missed['(장절)']=(s.missed['(장절)']||0)+1;
 const dr=dayRec();if(!dr.t.includes(v.id))dr.t.push(v.id);if(perfect&&!dr.p.includes(v.id))dr.p.push(v.id);
 if(R)R.res[R.i]={k:cur,acc,perfect};
 save();renderChips();renderToday();}
+let lvMsg='';
+if(!R){revealHint(bad);const h=S.set.hint;
+if(h==='step'){const l=stepOf(v);if(perfect){if(l<5){s.lv=l+1;lvMsg=`<div class="lvmsg">${l}단계 통과! 다음은 ${l+1}단계 (빈칸 ${LV[l]*100}%)<button class="btn pri" id="lvNext">${l+1}단계 하기 →</button></div>`}
+else lvMsg='<div class="lvmsg">5단계 (빈칸 100%)까지 통과! 이제 힌트 없이도 말해 보세요.<button class="btn" id="lvNext">한 번 더</button></div>'}
+else{const inB=shown&&shown.masked&&[...bad].some(i=>shown.masked.has(i));delete rank[v.id];lvMsg=`<div class="lvmsg stay">${l}단계를 한 번 더 해 보세요. ${inB?'틀린 빈칸은 위에 빨간색으로 보여요.':'빈칸이 아닌 곳에서 틀렸어요.'} 다시 할 때는 틀린 어절이 빈칸으로 나와요.<button class="btn" id="lvNext">다시 하기</button></div>`}}
+if(h==='ladder'){const l=ladOf(v);if(perfect){if(l<4){s.ld=l+1;lvMsg=`<div class="lvmsg">${LAD[l]} 통과! 다음 힌트: ${LAD[l+1]}<button class="btn pri" id="lvNext">다음 단계 →</button></div>`}
+else lvMsg='<div class="lvmsg">힌트 없이 통과! 이 구절의 사다리를 끝까지 올랐어요.<button class="btn" id="lvNext">한 번 더</button></div>'}
+else lvMsg=`<div class="lvmsg stay">${LAD[l]} 단계를 한 번 더 해 보세요.<button class="btn" id="lvNext">다시 하기</button></div>`}
+if(lvMsg)save();}
 let rf='';if(S.set.ref)rf=rOk?`<span class="fact good">장절 맞음 · ${esc(v.r)}</span>`:rGot?`<span class="fact bad">장절 틀림 · 들은 것: ${esc(refText(rGot))} → 정답: ${esc(v.r)}</span>`:`<span class="fact bad">장절을 못 들었어요 · 정답: ${esc(v.r)}</span>`;
 $('#result').innerHTML=`<div class="score"><b class="${perfect?'perfect':''}">${acc}점</b><span>${perfect?'한 글자도 틀리지 않았어요!':miss||xtra?'아래 표시된 곳을 확인하세요.':'본문은 완벽해요. 장절을 확인하세요.'}</span></div>
 <div class="facts"><span class="fact ${miss?'bad':'good'}">빠뜨리거나 틀린 원문 글자 ${miss}</span><span class="fact ${xtra?'bad':'good'}">잘못 말했거나 더 말한 글자 ${xtra}</span>${rf}${s.streak>1?`<span class="fact good">${s.streak}번 연속 완벽</span>`:''}</div>
+${lvMsg}
 <div class="diff">${html}</div>
 <div class="legend"><span><span class="m">빨간 물결</span> 원문에 있는데 빠뜨렸거나 틀린 글자</span><span><span class="x">노란 취소선</span> 원문에 없는데 내가 말한 글자</span></div>
 ${badW.length?`<p class="words">다시 볼 어절: ${badW.map(w=>`<em>${esc(w)}</em>`).join('')}</p>`:''}
@@ -360,6 +411,7 @@ ${!perfect&&v.w?`<p class="tip">주의할 점: ${esc(v.w)}</p>`:''}
 <div id="playback"></div>
 ${R&&!first?'<p class="note warn">실전 모의 대회에서는 첫 채점만 기록돼요.</p>':''}
 <p class="note">${perfect?`다음 복습: ${dlabel(s.due)}. `:''}음성 인식이 잘못 받아 적었을 수도 있어요. 입력 칸을 고친 뒤 다시 채점할 수 있어요. 띄어쓰기와 문장 부호는 채점하지 않습니다.</p>`;
+const ln=document.getElementById('lvNext');if(ln)ln.onclick=retry;renderChips();
 fillPlayback();}
 
 /* 실전 모의 대회 */
@@ -422,7 +474,7 @@ else if(SR){mic=webMic()}else noMic();}
 $('#gradeBtn').onclick=()=>{stopMic();grade()};
 $('#clearBtn').onclick=()=>{stopMic();ans.value='';base='';$('#result').innerHTML='';ans.focus()};
 $('#nextBtn').onclick=next;
-$('#peekBtn').onclick=()=>{const h=$('#hintBox');clearTimeout(peekT);h.textContent=txt(V[cur])+'  ('+V[cur].r+')';peekT=setTimeout(()=>{h.innerHTML=hintHTML(V[cur])},4000)};
+$('#peekBtn').onclick=()=>{const h=$('#hintBox');clearTimeout(peekT);h.textContent=txt(V[cur])+'  ('+V[cur].r+')';peekT=setTimeout(()=>{renderHint(V[cur])},4000)};
 $('#tipBtn').onclick=()=>{const t=$('#tipBox');t.textContent='주의할 점: '+V[cur].w;t.hidden=!t.hidden};
 ans.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();grade()}});
 
@@ -440,7 +492,7 @@ ${S.qz.n?`<p class="runs">퀴즈 누적: ${S.qz.n}문제 중 ${S.qz.c}개 맞힘
 function renderStats(){renderPlan();const tried=V.filter(v=>S.stats[v.id]&&S.stats[v.id].n),ok=V.filter(v=>S.stats[v.id]&&S.stats[v.id].lp);
 $('#sumLine').textContent=tried.length?`최근 시도에서 완벽했던 구절 ${ok.length} / ${V.length} · 연습한 구절 ${tried.length}개`:'아직 기록이 없어요. 연습 탭에서 시작해 보세요.';
 $('#rows').innerHTML=V.map((v,i)=>{const s=S.stats[v.id]||{n:0,p:0,last:null,missed:{},streak:0};const ws=Object.entries(s.missed||{}).sort((a,b)=>b[1]-a[1]).slice(0,6);
-return `<div class="row"><h3>${esc(v.t)}<small>${esc(v.r)}</small></h3><div><div class="n">${s.n?`최근 ${s.last}점 · ${s.n}번 중 ${s.p}번 완벽${s.streak>1?` · ${s.streak}연속`:''}`:'아직 안 함'}${s.n?` · 다음 복습 ${dlabel(s.due)}`:''}</div><div class="meter"><i style="width:${s.last||0}%"></i></div></div>
+return `<div class="row"><h3>${esc(v.t)}<small>${esc(v.r)}</small></h3><div><div class="n">${s.n?`최근 ${s.last}점 · ${s.n}번 중 ${s.p}번 완벽${s.streak>1?` · ${s.streak}연속`:''}`:'아직 안 함'}${s.n?` · 다음 복습 ${dlabel(s.due)}`:''}${s.lv>1?` · 빈칸 ${s.lv}단계`:''}${s.ld?` · 사다리 ${s.ld+1}/5`:''}</div><div class="meter"><i style="width:${s.last||0}%"></i></div></div>
 <div class="ws">${ws.length?ws.map(([w,c])=>`<em>${esc(w[0]==='+'?w.slice(1)+' (더 말함)':w)} ×${c}</em>`).join(''):`<span class="n">${s.n?'틀린 어절 없음':''}</span>`}</div><button class="btn go" data-i="${i}">이 구절 연습하기</button></div>`}).join('');
 document.querySelectorAll('.row .go').forEach(b=>b.onclick=()=>{R=null;document.querySelector('.tab[data-v=practice]').click();go(+b.dataset.i)});}
 let resetArm=null;$('#resetBtn').onclick=e=>{const b=e.currentTarget;if(!resetArm){b.textContent='정말 지울까요? 한 번 더 누르세요';resetArm=setTimeout(()=>{resetArm=null;b.textContent='기록 지우기'},3500);return}
@@ -450,8 +502,8 @@ clearTimeout(resetArm);resetArm=null;b.textContent='기록 지우기';S.stats={}
 function renderTexts(){$('#vs').innerHTML=V.map((v,i)=>`<div class="vcard" data-i="${i}"><h3>${esc(v.t)} <span>${esc(v.r)}</span>${S.edits[v.id]?'<small>고친 원문</small>':''}</h3><p>${esc(txt(v))}</p><p class="tip">주의할 점: ${esc(v.w)}</p><button class="btn ed">고치기</button></div>`).join('');
 document.querySelectorAll('.vcard .ed').forEach(b=>b.onclick=()=>{const c=b.closest('.vcard'),v=V[+c.dataset.i];
 c.querySelector('p').outerHTML=`<textarea>${esc(txt(v))}</textarea>`;b.outerHTML=`<div class="btns"><button class="btn pri sv">저장</button><button class="btn cc">취소</button>${S.edits[v.id]?'<button class="btn rs">사진 원문으로 되돌리기</button>':''}</div>`;
-c.querySelector('.sv').onclick=()=>{const t=c.querySelector('textarea').value.trim().replace(/\s+/g,' ');if(t&&t!==v.x)S.edits[v.id]=t;else delete S.edits[v.id];save();mask=null;renderTexts();renderQ()};
-c.querySelector('.cc').onclick=renderTexts;const rs=c.querySelector('.rs');if(rs)rs.onclick=()=>{delete S.edits[v.id];save();mask=null;renderTexts();renderQ()};});}
+c.querySelector('.sv').onclick=()=>{const t=c.querySelector('textarea').value.trim().replace(/\s+/g,' ');if(t&&t!==v.x)S.edits[v.id]=t;else delete S.edits[v.id];save();rank={};renderTexts();renderQ()};
+c.querySelector('.cc').onclick=renderTexts;const rs=c.querySelector('.rs');if(rs)rs.onclick=()=>{delete S.edits[v.id];save();rank={};renderTexts();renderQ()};});}
 
 /* 퀴즈 */
 let QZ=null,qzSes={n:0,c:0},qzLast=-1;
