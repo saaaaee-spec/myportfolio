@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>성탄 말씀 암송 연습</title>
-<meta name="claude:search" content="성경 구절 11개를 소리 내어 암송하면 음성이 글자로 받아 적히고, 원문과 한 글자씩 비교해 빠뜨리거나 틀린 글자를 표시해 주는 암송 연습 도구입니다. 첫 글자 힌트, 빈칸 힌트, 무작위 출제, 구절별 기록과 오답 노트가 있습니다. 초록과 빨강의 성탄 카드 느낌의 화면입니다. 말씀 암송, 성경 암기 카드, 받아쓰기 채점기와 비슷합니다.">
+<meta name="claude:search" content="성경 구절 11개를 소리 내어 암송하면 음성이 글자로 받아 적히고, 원문과 한 글자씩 비교해 빠뜨리거나 틀린 글자를 표시해 주는 암송 연습 도구입니다. 첫 글자·빈칸 힌트, 실전 모의 대회, 장절·주제어 퀴즈, 오늘 복습 일정, 구절별 기록과 오답 노트가 있습니다. 초록과 빨강의 성탄 카드 느낌의 화면입니다. 말씀 암송, 성경 암기 카드, 받아쓰기 채점기와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -114,6 +114,37 @@ textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line
 .vcard .btn{min-height:40px;padding:6px 14px;font-size:15px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .top p{margin:0;color:var(--mute);font-size:15px}
+.today{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;border-radius:14px;background:light-dark(#e9f1ea,#183126);border:1px solid var(--line)}
+.today p{margin:0;font-size:15px}.today b{color:var(--pine)}
+:root[data-theme=dark] .today b{color:#9fd8b8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .today b{color:#9fd8b8}}
+.btn.run{background:var(--redbtn);border-color:var(--redbtn);color:#fff;font-weight:700}
+.runbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:12px 14px;border-radius:14px;background:var(--redbtn);color:#fff}
+.runbar p{margin:0;font-weight:700}.runbar .btn{min-height:40px;padding:6px 14px;background:#fff;color:#7a1712;border:0}
+.runbar[hidden],.today[hidden],.chips[hidden],.opts[hidden]{display:none}
+.tip{margin:10px 0 0;padding:10px 14px;border-radius:12px;border-left:4px solid var(--gold);background:light-dark(#fbf3df,#2d2814);font-size:15px;word-break:keep-all}
+.tip[hidden]{display:none}
+.sumtbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.sumtbl th,.sumtbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.sumtbl td.r,.sumtbl th.r{text-align:right;white-space:nowrap}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--miss);font-weight:700}
+audio{width:100%;margin-top:8px}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:15px}
+.qzq{font:700 clamp(22px,4.6vw,30px)/1.5 "Gowun Batang",serif;margin:12px 0 16px;word-break:keep-all}
+.qzq.small{font-size:20px;font-weight:400;line-height:1.9}
+.qzq .bl{display:inline-block;min-width:4em;border-bottom:3px solid var(--gold);color:transparent}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.opts4{grid-template-columns:minmax(0,1fr)}}
+.opt{min-height:54px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);text-align:left;font-size:17px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--miss);background:var(--missbg)}
+.opt:disabled{cursor:default}
+.qzmsg{margin:12px 0 0;font-size:15px;word-break:keep-all}.qzmsg:empty{display:none}
+.qzmsg .vt{display:block;margin-top:6px;font:400 17px/1.8 "Gowun Batang",serif}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.plan h3{margin:0 0 8px;font-size:18px}
+.plan ol{margin:0;padding-left:1.3em}.plan li{margin:4px 0;color:var(--mute)}
+.plan li.now{color:var(--ink);font-weight:700}.plan li.now::marker{color:var(--red)}
+.plan .runs{margin-top:10px;font-size:14px;color:var(--mute)}
+.vcard .tip{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -127,23 +158,28 @@ textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line
 <main>
 <div class="tabs" role="tablist">
 <button class="tab" role="tab" aria-selected="true" data-v="practice">연습</button>
+<button class="tab" role="tab" aria-selected="false" data-v="quiz">퀴즈</button>
 <button class="tab" role="tab" aria-selected="false" data-v="stats">기록·오답</button>
 <button class="tab" role="tab" aria-selected="false" data-v="texts">원문</button>
 </div>
 
 <section class="view on" id="practice">
-<div class="opts">
-<label>출제 <select id="order"><option value="seq">순서대로</option><option value="rand">무작위</option><option value="weak">약한 구절 먼저</option></select></label>
+<div class="today" id="today"><p id="todayTxt"></p><button class="btn run" id="runBtn">실전 모의 대회 시작</button></div>
+<div class="runbar" id="runbar" hidden><p id="runTxt"></p><button class="btn" id="runStop">그만하기</button></div>
+<div class="opts" id="opts">
+<label>출제 <select id="order"><option value="seq">순서대로</option><option value="rand">무작위</option><option value="weak">약한 구절 먼저</option><option value="due">오늘 복습할 구절</option></select></label>
 <label>문제 <select id="ask"><option value="topic">주제어</option><option value="ref">장절</option><option value="both">주제어+장절</option></select></label>
-<label>힌트 <select id="hint"><option value="none">없음</option><option value="first">첫 글자</option><option value="b30">빈칸 30%</option><option value="b60">빈칸 60%</option><option value="full">전체 보기</option></select></label>
+<label>힌트 <select id="hint"><option value="none">없음</option><option value="first">첫 글자</option><option value="b30">빈칸 30%</option><option value="b60">빈칸 60%</option><option value="weak">틀렸던 곳만 빈칸</option><option value="full">전체 보기</option></select></label>
 <label><input type="checkbox" id="useref"> 장절도 말하기</label>
 <label><input type="checkbox" id="auto"> 멈추면 바로 채점</label>
+<label id="recWrap" hidden><input type="checkbox" id="recme"> 내 목소리 녹음</label>
 </div>
 <div class="chips" id="chips"></div>
 <div class="card">
 <div class="ask"><h2 id="qTitle">방향</h2><span class="ref" id="qRef"></span><span class="num" id="qNum">1 / 11</span></div>
 <p class="sub" id="qSub">구절을 처음부터 끝까지 말해 보세요.</p>
 <div class="hint" id="hintBox"></div>
+<p class="tip" id="tipBox" hidden></p>
 <div class="rec">
 <div><button class="mic" id="mic" aria-label="말하기 시작"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button><div class="miclbl" id="micLbl">눌러서 말하기</div></div>
 <div><textarea id="ans" placeholder="마이크를 누르고 말하면 여기에 받아 적힙니다. 직접 쓰거나 고칠 수도 있어요." aria-label="암송 내용"></textarea>
@@ -153,13 +189,26 @@ textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line
 <button class="btn pri" id="gradeBtn">채점하기</button>
 <button class="btn" id="clearBtn">지우기</button>
 <button class="btn" id="peekBtn">원문 잠깐 보기</button>
+<button class="btn" id="tipBtn">주의할 점</button>
 <button class="btn" id="nextBtn">다음 구절 →</button>
 </div>
 <div class="result" id="result" aria-live="polite"></div>
 </div>
 </section>
 
+<section class="view" id="quiz">
+<div class="card">
+<div class="qhead"><span id="qzType">장절 맞히기</span><span id="qzScore">맞힘 0 / 0</span></div>
+<div class="qzq" id="qzQ"></div>
+<div class="opts4" id="qzOpts"></div>
+<p class="qzmsg" id="qzMsg"></p>
+<div class="btns"><button class="btn pri" id="qzNext">다음 문제 →</button>
+<label style="display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mute)">종류 <select id="qzKind"><option value="mix">섞어서</option><option value="ref">구절 → 장절</option><option value="topic">구절 → 주제어</option><option value="pair">주제어 ↔ 장절</option><option value="word">빈칸 어절 고르기</option></select></label></div>
+</div>
+</section>
+
 <section class="view" id="stats">
+<div class="plan" id="plan"></div>
 <div class="top"><p id="sumLine">아직 기록이 없어요.</p><button class="btn" id="resetBtn">기록 지우기</button></div>
 <div class="rows" id="rows"></div>
 </section>
@@ -173,28 +222,37 @@ textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line
 <script>
 {
 const V=[
-{id:'v1',t:'방향',r:'잠언 20:24',x:'사람의 걸음은 여호와로 말미암나니 사람이 어찌 자기의 길을 알 수 있으랴'},
-{id:'v2',t:'책임감',r:'잠언 25:13',x:'충성된 사자는 그를 보낸 이에게 마치 추수하는 날에 얼음 냉수 같아서 능히 그 주인의 마음을 시원하게 하느니라'},
-{id:'v3',t:'바른생각',r:'시편 1:1-2',x:'복 있는 사람은 악인들의 꾀를 따르지 아니하며 죄인들의 길에 서지 아니하며 오만한 자들의 자리에 앉지 아니하고 오직 여호와의 율법을 즐거워하여 그의 율법을 주야로 묵상하는도다'},
-{id:'v4',t:'파종',r:'잠언 11:24-25',x:'흩어 구제하여도 더욱 부하게 되는 일이 있나니 과도히 아껴도 가난하게 될 뿐이니라. 구제를 좋아하는 자는 풍족하여질 것이요 남을 윤택하게 하는 자는 자기도 윤택하여지리라.'},
-{id:'v5',t:'절제',r:'잠언 13:3',x:'입을 지키는 자는 자기의 생명을 보전하나 입술을 크게 벌리는 자에게는 멸망이 오느니라'},
-{id:'v6',t:'인내',r:'잠언 25:15',x:'오래 참으면 관원도 설득할 수 있나니 부드러운 혀는 뼈를 꺾느니라'},
-{id:'v7',t:'하나님을 신뢰함',r:'잠언 11:28',x:'자기의 재물을 의지하는 자는 패망하려니와 의인은 푸른 잎사귀 같아서 번성하리라'},
-{id:'v8',t:'용서',r:'마태복음 6:14-15',x:'너희가 사람의 잘못을 용서하면 너희 하늘 아버지께서도 너희 잘못을 용서하시려니와 너희가 사람의 잘못을 용서하지 아니하면 너희 아버지께서도 너희 잘못을 용서하지 아니하시리라'},
-{id:'v9',t:'겸손',r:'잠언 18:12',x:'사람의 마음의 교만은 멸망의 선봉이요. 겸손은 존귀의 길잡이니라'},
-{id:'v10',t:'감정',r:'잠언 16:32',x:'노하기를 더디하는 자는 용사보다 낫고 자기의 마음을 다스리는 자는 성을 빼앗는 자보다 나으니라'},
-{id:'v11',t:'바운더리',r:'마태복음 7:12',x:'그러므로 무엇이든지 남에게 대접을 받고자 하는 대로 너희도 남을 대접하라 이것이 율법이요 선지자니라'}
+{id:'v1',t:'방향',r:'잠언 20:24',x:'사람의 걸음은 여호와로 말미암나니 사람이 어찌 자기의 길을 알 수 있으랴',w:'"말미암나니"예요("말미암으니"가 아니에요). 끝은 "알 수 있으랴".'},
+{id:'v2',t:'책임감',r:'잠언 25:13',x:'충성된 사자는 그를 보낸 이에게 마치 추수하는 날에 얼음 냉수 같아서 능히 그 주인의 마음을 시원하게 하느니라',w:'"그를 보낸 이에게" · "얼음 냉수 같아서" · "능히 그 주인의 마음을" · 끝은 "시원하게 하느니라".'},
+{id:'v3',t:'바른생각',r:'시편 1:1-2',x:'복 있는 사람은 악인들의 꾀를 따르지 아니하며 죄인들의 길에 서지 아니하며 오만한 자들의 자리에 앉지 아니하고 오직 여호와의 율법을 즐거워하여 그의 율법을 주야로 묵상하는도다',w:'따르지 아니하며 → 서지 아니하며 → 앉지 아니하고. 세 번째만 "하고"예요. "즐거워하여", "주야로 묵상하는도다".'},
+{id:'v4',t:'파종',r:'잠언 11:24-25',x:'흩어 구제하여도 더욱 부하게 되는 일이 있나니 과도히 아껴도 가난하게 될 뿐이니라. 구제를 좋아하는 자는 풍족하여질 것이요 남을 윤택하게 하는 자는 자기도 윤택하여지리라.',w:'"부하게 되는 일이 있나니" / "가난하게 될 뿐이니라" / "풍족하여질 것이요" / "윤택하여지리라". 어미가 모두 달라요.'},
+{id:'v5',t:'절제',r:'잠언 13:3',x:'입을 지키는 자는 자기의 생명을 보전하나 입술을 크게 벌리는 자에게는 멸망이 오느니라',w:'앞은 "입을", 뒤는 "입술을". "보전하나", "벌리는 자에게는", "오느니라".'},
+{id:'v6',t:'인내',r:'잠언 25:15',x:'오래 참으면 관원도 설득할 수 있나니 부드러운 혀는 뼈를 꺾느니라',w:'"관원도 설득할 수 있나니", "부드러운 혀는 뼈를 꺾느니라". 같은 25장인 책임감(25:13)과 헷갈리지 않기.'},
+{id:'v7',t:'하나님을 신뢰함',r:'잠언 11:28',x:'자기의 재물을 의지하는 자는 패망하려니와 의인은 푸른 잎사귀 같아서 번성하리라',w:'"패망하려니와", "푸른 잎사귀 같아서 번성하리라". 같은 11장인 파종(11:24-25)과 헷갈리지 않기.'},
+{id:'v8',t:'용서',r:'마태복음 6:14-15',x:'너희가 사람의 잘못을 용서하면 너희 하늘 아버지께서도 너희 잘못을 용서하시려니와 너희가 사람의 잘못을 용서하지 아니하면 너희 아버지께서도 너희 잘못을 용서하지 아니하시리라',w:'앞은 "너희 하늘 아버지께서도", 뒤는 "너희 아버지께서도". 뒤에는 "하늘"이 없어요. "용서하시려니와" / "용서하지 아니하시리라".'},
+{id:'v9',t:'겸손',r:'잠언 18:12',x:'사람의 마음의 교만은 멸망의 선봉이요. 겸손은 존귀의 길잡이니라',w:'"마음의 교만은 멸망의 선봉이요", "겸손은 존귀의 길잡이니라". 절제(13:3)에도 "멸망"이 나와요.'},
+{id:'v10',t:'감정',r:'잠언 16:32',x:'노하기를 더디하는 자는 용사보다 낫고 자기의 마음을 다스리는 자는 성을 빼앗는 자보다 나으니라',w:'앞은 "용사보다 낫고", 뒤는 "자보다 나으니라". "노하기를 더디하는 자는".'},
+{id:'v11',t:'바운더리',r:'마태복음 7:12',x:'그러므로 무엇이든지 남에게 대접을 받고자 하는 대로 너희도 남을 대접하라 이것이 율법이요 선지자니라',w:'"받고자 하는 대로", "너희도 남을 대접하라", "율법이요 선지자니라".'}
 ];
 const KEY='xmasVerse.v1';
-const DEF={order:'seq',ask:'topic',hint:'none',ref:true,auto:true};
-let S={stats:{},edits:{},set:{...DEF},cur:0};
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S.stats=o.stats||{};S.edits=o.edits||{};S.set={...DEF,...(o.set||{})};S.cur=Math.min(Math.max(o.cur|0,0),V.length-1)}}catch(e){}
+const DEF={order:'seq',ask:'topic',hint:'none',ref:true,auto:true,rec:false};
+let S={stats:{},edits:{},set:{...DEF},cur:0,days:{},runs:[],qz:{n:0,c:0}};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S.stats=o.stats||{};S.edits=o.edits||{};S.days=o.days||{};S.runs=o.runs||[];S.qz=o.qz||{n:0,c:0};S.set={...DEF,...(o.set||{})};S.cur=Math.min(Math.max(o.cur|0,0),V.length-1)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const txt=v=>S.edits[v.id]||v.x;
 const st=v=>S.stats[v.id]||(S.stats[v.id]={n:0,p:0,streak:0,last:null,best:0,lp:false,missed:{}});
-let cur=S.cur,mask=null,peekT=null;
+let cur=S.cur,mask=null,peekT=null,R=null,flash='';
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TODAY=ds(new Date()),EVE='2026-12-16',CONTEST='2026-12-17';
+const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
+const dayRec=()=>S.days[TODAY]||(S.days[TODAY]={t:[],p:[]});
+function isDue(v){const s=S.stats[v.id];if(!s||!s.n)return true;if(TODAY>=EVE&&TODAY<=CONTEST)return s.pd!==TODAY;return (s.due||'')<=TODAY}
+const dueList=()=>V.map((v,i)=>i).filter(i=>isDue(V[i]));
+const dlabel=d=>!d||d<=TODAY?'오늘':d===addD(1)?'내일':(+d.slice(5,7))+'월 '+(+d.slice(8))+'일';
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=w=>w.replace(/[.,!?·"'“”‘’()\[\]~\-–:;。、…]/g,'');
 
 /* D-day */
 {const d=new Date(),t0=new Date(d.getFullYear(),d.getMonth(),d.getDate()),dd=Math.round((new Date(2026,11,17)-t0)/864e5);
@@ -210,24 +268,34 @@ $('#auto').checked=S.set.auto;$('#auto').onchange=e=>{S.set.auto=e.target.checke
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
 document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===b.dataset.v));
-if(b.dataset.v==='stats')renderStats();if(b.dataset.v==='texts')renderTexts();});
+if(b.dataset.v==='stats')renderStats();if(b.dataset.v==='quiz'&&!QZ)newQ();if(b.dataset.v==='texts')renderTexts();});
 
 /* 문제 화면 */
 function renderChips(){$('#chips').innerHTML=V.map((v,i)=>{const s=S.stats[v.id];const c=s&&s.n?(s.lp?'done':'try'):'';return `<button class="chip ${c}" data-i="${i}" ${i===cur?'aria-current="true"':''}><i></i>${esc(v.t)}</button>`}).join('');
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(+b.dataset.i));
 const a=$('.chip[aria-current=true]');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'});}
-function hintHTML(v){const h=S.set.hint,w=txt(v).split(/\s+/).filter(Boolean);
+function hintHTML(v){const h=R?'none':S.set.hint,w=txt(v).split(/\s+/).filter(Boolean);
 if(h==='none')return '';if(h==='full')return esc(txt(v));
 if(h==='first')return w.map(x=>{const a=[...x];return esc(a[0])+'<span class="dot">'+'·'.repeat(a.length-1)+'</span>'}).join(' ');
-const r=h==='b30'?.3:.6;if(!mask||mask.length!==w.length){mask=w.map(()=>Math.random()<r);if(!mask.some(Boolean))mask[Math.floor(Math.random()*w.length)]=true}
-return w.map((x,i)=>mask[i]?`<span class="bl">${esc(x)}</span>`:esc(x)).join(' ');}
+let pre='';
+if(h==='weak'){const ms=new Set(Object.keys((S.stats[v.id]||{}).missed||{}).filter(k=>k[0]!=='+'&&k[0]!=='(').map(norm));
+const m=w.map(x=>ms.has(norm(x)));if(m.some(Boolean))return w.map((x,i)=>m[i]?`<span class="bl">${esc(x)}</span>`:esc(x)).join(' ');
+pre='<span class="dot">아직 이 구절에서 틀린 어절이 없어서 빈칸 30%로 보여 드려요.</span><br>'}
+const r=h==='b60'?.6:.3;if(!mask||mask.length!==w.length){mask=w.map(()=>Math.random()<r);if(!mask.some(Boolean))mask[Math.floor(Math.random()*w.length)]=true}
+return pre+w.map((x,i)=>mask[i]?`<span class="bl">${esc(x)}</span>`:esc(x)).join(' ');}
 function renderQ(){const v=V[cur],a=S.set.ask;
 $('#qTitle').textContent=a==='ref'?v.r:v.t;$('#qRef').textContent=a==='both'?v.r:'';
-$('#qNum').textContent=(cur+1)+' / '+V.length;
+$('#qNum').textContent=R?'':(cur+1)+' / '+V.length;
 $('#qSub').textContent=a==='ref'?'이 장절의 구절을 말해 보세요.':S.set.ref?'구절을 말하고, 끝에 장절까지 말해 보세요.':'구절을 처음부터 끝까지 말해 보세요.';
-$('#hintBox').innerHTML=hintHTML(v);renderChips();}
-function go(i){stopMic();cur=i;S.cur=i;save();mask=null;$('#ans').value='';$('#result').innerHTML='';renderQ();}
-function next(){const o=S.set.order;let i;
+$('#hintBox').innerHTML=hintHTML(v);$('#tipBox').hidden=true;renderChips();renderToday();}
+function renderToday(){const d=S.days[TODAY]||{t:[],p:[]},due=dueList().length;
+$('#todayTxt').innerHTML=`오늘 복습할 구절 <b>${due}개</b> · 오늘 연습 ${d.t.length} / ${V.length} · 오늘 완벽 ${d.p.length} / ${V.length}`;
+const on=!!R;$('#today').hidden=on;$('#runbar').hidden=!on;$('#chips').hidden=on;$('#opts').hidden=on;$('#peekBtn').hidden=on;$('#tipBtn').hidden=on;
+if(on){$('#runTxt').textContent=`실전 모의 대회 · ${R.i+1} / ${R.ids.length} · 힌트 없음 · 한 번만 채점`;$('#nextBtn').textContent=R.i+1>=R.ids.length?'결과 보기':'다음 문제 →'}else $('#nextBtn').textContent='다음 구절 →';}
+function go(i){stopMic();clearAudio();cur=i;S.cur=i;save();mask=null;$('#ans').value='';base='';$('#result').innerHTML=flash?`<p class="note">${esc(flash)}</p>`:'';flash='';renderQ();}
+function next(){if(R){if(!R.res[R.i]){R.res[R.i]={k:cur,acc:0,perfect:false,skip:true};const sk=S.stats[V[cur].id];if(sk){sk.due=TODAY;sk.lp=false;save()}}R.i++;if(R.i>=R.ids.length){finishRun();return}go(R.ids[R.i]);return}
+const o=S.set.order;let i;
+if(o==='due'){const d=dueList().filter(k=>k!==cur);if(d.length){go(d[Math.floor(Math.random()*d.length)]);return}flash='오늘 복습할 구절을 모두 끝냈어요! 약한 구절부터 이어서 할게요.'}
 if(o==='seq')i=(cur+1)%V.length;
 else if(o==='rand'){do{i=Math.floor(Math.random()*V.length)}while(i===cur&&V.length>1)}
 else{const sc=V.map((v,k)=>{const s=S.stats[v.id];return{k,s:s&&s.n?(s.lp?100+s.streak*10:0)+(s.last||0):-1}}).filter(o=>o.k!==cur).sort((a,b)=>a.s-b.s);i=sc[0].k}
@@ -250,6 +318,7 @@ while(i<n)ops.push(['d',i++]);while(j<m)ops.push(['i',j++]);return ops}
 
 function grade(){const v=V[cur],raw=$('#ans').value.trim();
 if(!raw){$('#result').innerHTML='<p class="note warn">먼저 마이크를 누르고 말하거나 직접 적어 주세요.</p>';return}
+const first=!(R&&R.res[R.i]);
 let body=raw,rOk=null,rGot=null;
 if(S.set.ref){const s=splitRef(raw);body=s.body;rGot=s.ref;rOk=s.ref?refOk(s.ref,v):false}
 const o=prep(txt(v)),u=prep(body),ops=lcs(o.ch,u.ch);
@@ -271,12 +340,15 @@ flush();
 const acc=Math.round(100*eq/(o.ch.length+xtra)),perfect=!miss&&!xtra&&rOk!==false;
 const words=[];o.ch.forEach((c,i)=>{(words[o.wi[i]]=words[o.wi[i]]||[]).push(c)});
 const badW=[...bad].filter(i=>words[i]).map(i=>words[i].join(''));
-const s=st(v);s.n++;s.last=acc;s.best=Math.max(s.best,acc);s.lp=perfect;
-if(perfect){s.p++;s.streak++}else s.streak=0;
+const s=st(v);
+if(first){s.n++;s.last=acc;s.best=Math.max(s.best,acc);s.lp=perfect;
+if(perfect){s.p++;s.streak++;s.pd=TODAY;let d=addD(Math.min(s.streak,3));if(TODAY<EVE&&d>EVE)d=EVE;s.due=d}else{s.streak=0;s.due=TODAY}
 for(const w of badW)s.missed[w]=(s.missed[w]||0)+1;
 for(const w of extras)s.missed['+'+w]=(s.missed['+'+w]||0)+1;
 if(S.set.ref&&rOk===false)s.missed['(장절)']=(s.missed['(장절)']||0)+1;
-save();renderChips();
+const dr=dayRec();if(!dr.t.includes(v.id))dr.t.push(v.id);if(perfect&&!dr.p.includes(v.id))dr.p.push(v.id);
+if(R)R.res[R.i]={k:cur,acc,perfect};
+save();renderChips();renderToday();}
 let rf='';if(S.set.ref)rf=rOk?`<span class="fact good">장절 맞음 · ${esc(v.r)}</span>`:rGot?`<span class="fact bad">장절 틀림 · 들은 것: ${esc(refText(rGot))} → 정답: ${esc(v.r)}</span>`:`<span class="fact bad">장절을 못 들었어요 · 정답: ${esc(v.r)}</span>`;
 $('#result').innerHTML=`<div class="score"><b class="${perfect?'perfect':''}">${acc}점</b><span>${perfect?'한 글자도 틀리지 않았어요!':miss||xtra?'아래 표시된 곳을 확인하세요.':'본문은 완벽해요. 장절을 확인하세요.'}</span></div>
 <div class="facts"><span class="fact ${miss?'bad':'good'}">빠뜨리거나 틀린 원문 글자 ${miss}</span><span class="fact ${xtra?'bad':'good'}">잘못 말했거나 더 말한 글자 ${xtra}</span>${rf}${s.streak>1?`<span class="fact good">${s.streak}번 연속 완벽</span>`:''}</div>
@@ -284,7 +356,24 @@ $('#result').innerHTML=`<div class="score"><b class="${perfect?'perfect':''}">${
 <div class="legend"><span><span class="m">빨간 물결</span> 원문에 있는데 빠뜨렸거나 틀린 글자</span><span><span class="x">노란 취소선</span> 원문에 없는데 내가 말한 글자</span></div>
 ${badW.length?`<p class="words">다시 볼 어절: ${badW.map(w=>`<em>${esc(w)}</em>`).join('')}</p>`:''}
 ${extras.length?`<p class="words">원문에 없는 말: ${extras.map(w=>`<em>${esc(w)}</em>`).join('')}</p>`:''}
-<p class="note">음성 인식이 잘못 받아 적었을 수도 있어요. 입력 칸을 고친 뒤 다시 채점할 수 있어요. 띄어쓰기와 문장 부호는 채점하지 않습니다.</p>`;}
+${!perfect&&v.w?`<p class="tip">주의할 점: ${esc(v.w)}</p>`:''}
+<div id="playback"></div>
+${R&&!first?'<p class="note warn">실전 모의 대회에서는 첫 채점만 기록돼요.</p>':''}
+<p class="note">${perfect?`다음 복습: ${dlabel(s.due)}. `:''}음성 인식이 잘못 받아 적었을 수도 있어요. 입력 칸을 고친 뒤 다시 채점할 수 있어요. 띄어쓰기와 문장 부호는 채점하지 않습니다.</p>`;
+fillPlayback();}
+
+/* 실전 모의 대회 */
+function startRun(){R={ids:shuffle(V.map((v,i)=>i)),i:0,res:[],t0:Date.now()};go(R.ids[0]);window.scrollTo({top:0})}
+function finishRun(){const r=R;R=null;stopMic();const sec=Math.round((Date.now()-r.t0)/1000),res=r.res.filter(Boolean);
+const p=res.filter(x=>x.perfect).length,avg=Math.round(res.reduce((a,x)=>a+x.acc,0)/(res.length||1));
+S.runs.unshift({d:TODAY,p,n:r.ids.length,avg,sec});S.runs=S.runs.slice(0,10);save();
+$('#ans').value='';base='';renderQ();
+$('#result').innerHTML=`<div class="score"><b class="${p===r.ids.length?'perfect':''}">${p} / ${r.ids.length}</b><span>구절 완벽 · 평균 ${avg}점 · ${Math.floor(sec/60)}분 ${sec%60}초</span></div>
+<table class="sumtbl"><thead><tr><th>주제어</th><th>장절</th><th class="r">점수</th><th class="r">결과</th></tr></thead><tbody>
+${res.map(x=>`<tr><td>${esc(V[x.k].t)}</td><td>${esc(V[x.k].r)}</td><td class="r">${x.skip?'건너뜀':x.acc+'점'}</td><td class="r ${x.perfect?'ok':'no'}">${x.perfect?'완벽':'다시'}</td></tr>`).join('')}</tbody></table>
+<p class="note">'다시'인 구절은 오늘 복습 목록에 들어갔어요. 출제를 '오늘 복습할 구절'로 바꿔서 이어서 연습해 보세요.</p>`;}
+$('#runBtn').onclick=startRun;
+$('#runStop').onclick=()=>{if(R&&R.res.some(Boolean)){R.ids=R.ids.slice(0,R.res.length);finishRun()}else{R=null;stopMic();$('#result').innerHTML='';renderQ()}};
 
 /* 음성 입력 */
 const micB=$('#mic'),lbl=$('#micLbl'),note=$('#micNote'),ans=$('#ans');
@@ -292,10 +381,19 @@ let mic=null,listening=false,base='',fin='',part='';
 const join=(a,b)=>a&&b?a.replace(/\s+$/,'')+' '+b.replace(/^\s+/,''):(a||'')+(b||'');
 const show=()=>{ans.value=join(join(base,fin),part);ans.scrollTop=ans.scrollHeight};
 function uiOn(){listening=true;micB.classList.add('on');micB.setAttribute('aria-label','멈추기');lbl.textContent='듣는 중 · 눌러서 멈춤'}
-function uiOff(){const was=listening;listening=false;micB.classList.remove('on');micB.setAttribute('aria-label','말하기 시작');lbl.textContent='눌러서 말하기';
+function uiOff(){stopRec();const was=listening;listening=false;micB.classList.remove('on');micB.setAttribute('aria-label','말하기 시작');lbl.textContent='눌러서 말하기';
 if(was&&S.set.auto&&ans.value.trim())grade()}
 function commit(){base=join(base,fin);fin='';part='';show()}
-function stopMic(){if(listening&&mic){mic.stop();listening=false;micB.classList.remove('on');lbl.textContent='눌러서 말하기'}}
+function stopMic(){stopRec();if(listening&&mic){mic.stop();listening=false;micB.classList.remove('on');lbl.textContent='눌러서 말하기'}}
+let rec=null,recURL=null,recStream=null;
+const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+function startRec(){navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{recStream=stream;if(!listening){stream.getTracks().forEach(t=>t.stop());return}
+const chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(chunks.length){if(recURL)URL.revokeObjectURL(recURL);recURL=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||'audio/webm'}));fillPlayback()}rec=null};rec.start()})
+.catch(()=>{note.className='note warn';note.textContent='녹음 권한을 받지 못했어요. 음성 받아쓰기는 그대로 쓸 수 있어요.'})}
+function stopRec(){if(rec&&rec.state==='recording')rec.stop()}
+function clearAudio(){if(recURL){URL.revokeObjectURL(recURL);recURL=null}}
+function fillPlayback(){const b=document.getElementById('playback');if(!b||!recURL)return;b.innerHTML='<p class="words">내 목소리 다시 듣기 · 위의 채점 결과를 보면서 들어 보세요</p><audio controls></audio>';b.querySelector('audio').src=recURL}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function webMic(){let r=null,want=false;const android=/Android/i.test(navigator.userAgent);
@@ -312,9 +410,10 @@ note.className='note warn';note.textContent=/not_granted/.test(m)?'마이크 사
 function noMic(){mic=null;micB.disabled=true;lbl.textContent='음성 입력 불가';note.className='note';
 note.textContent='이 화면에서는 음성 입력을 쓸 수 없어요. Chrome이나 휴대폰 브라우저에서 열거나, 입력 칸을 누른 뒤 휴대폰 키보드의 마이크 버튼으로 말해 보세요.'}
 micB.onclick=()=>{if(!mic)return;if(listening){mic.stop();return}
-base=ans.value.trim();fin='';part='';note.className='note';note.textContent='';mic.start()};
-{const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
-const cu=window.claude&&typeof window.claude.use==='function'?window.claude.use:null;
+base=ans.value.trim();fin='';part='';note.className='note';note.textContent='';mic.start();if(S.set.rec&&canRec&&!inFrame){clearAudio();startRec()}};
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+if(canRec&&!inFrame){$('#recWrap').hidden=false;$('#recme').checked=S.set.rec;$('#recme').onchange=e=>{S.set.rec=e.target.checked;save();if(e.target.checked){note.className='note';note.textContent='녹음을 켜면 마이크를 누를 때 목소리도 함께 녹음돼요. 일부 휴대폰에서는 받아쓰기가 멈출 수 있으니, 그럴 때는 꺼 주세요.'}}}
+{const cu=window.claude&&typeof window.claude.use==='function'?window.claude.use:null;
 if(inFrame&&cu){micB.disabled=true;lbl.textContent='준비 중…';
 Promise.resolve(cu('dictation')).then(d=>{if(d){mic=dictMic(d);micB.disabled=false;lbl.textContent='눌러서 말하기'}else noMic()}).catch(noMic)}
 else if(SR){mic=webMic()}else noMic();}
@@ -324,24 +423,62 @@ $('#gradeBtn').onclick=()=>{stopMic();grade()};
 $('#clearBtn').onclick=()=>{stopMic();ans.value='';base='';$('#result').innerHTML='';ans.focus()};
 $('#nextBtn').onclick=next;
 $('#peekBtn').onclick=()=>{const h=$('#hintBox');clearTimeout(peekT);h.textContent=txt(V[cur])+'  ('+V[cur].r+')';peekT=setTimeout(()=>{h.innerHTML=hintHTML(V[cur])},4000)};
+$('#tipBtn').onclick=()=>{const t=$('#tipBox');t.textContent='주의할 점: '+V[cur].w;t.hidden=!t.hidden};
 ans.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();grade()}});
 
 /* 기록 */
-function renderStats(){const tried=V.filter(v=>S.stats[v.id]&&S.stats[v.id].n),ok=V.filter(v=>S.stats[v.id]&&S.stats[v.id].lp);
+const PLAN=[{a:7,b:4,t:'매일 11구절을 한 번씩 말하고 채점하기. 출제를 "오늘 복습할 구절"로 두고 틀린 구절을 다시 하기.'},
+{a:3,b:2,t:'하루 두 번 실전 모의 대회. 내 목소리를 녹음해서 원문과 맞춰 들어 보기.'},
+{a:1,b:1,t:'실전 모의 대회 후 "틀렸던 곳만 빈칸" 힌트로 약한 어절을 점검하기. 퀴즈로 장절 확인.'},
+{a:0,b:0,t:'아침에 실전 모의 대회 한 번. 주의할 점을 한 번 훑어보기.'}];
+function renderPlan(){const t0=new Date(),dd=Math.round((new Date(2026,11,17)-new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()))/864e5);
+const d=S.days[TODAY]||{t:[],p:[]};
+$('#plan').innerHTML=`<h3>대회까지 ${dd>0?dd+'일':dd===0?'오늘':'끝'} · 오늘 완벽 ${d.p.length} / ${V.length} · 복습 남은 구절 ${dueList().length}개</h3>
+<ol>${PLAN.map(x=>`<li class="${dd<=x.a&&dd>=x.b||(dd>7&&x.a===7)?'now':''}">${x.a===x.b?(x.a?'D-'+x.a:'대회 날'):'D-'+x.a+' ~ D-'+x.b}: ${esc(x.t)}</li>`).join('')}</ol>
+${S.runs.length?`<p class="runs">최근 실전 모의 대회: ${S.runs.slice(0,5).map(r=>`${+r.d.slice(5,7)}/${+r.d.slice(8)} ${r.p}/${r.n} 완벽(평균 ${r.avg}점)`).join(' · ')}</p>`:''}
+${S.qz.n?`<p class="runs">퀴즈 누적: ${S.qz.n}문제 중 ${S.qz.c}개 맞힘</p>`:''}`;}
+function renderStats(){renderPlan();const tried=V.filter(v=>S.stats[v.id]&&S.stats[v.id].n),ok=V.filter(v=>S.stats[v.id]&&S.stats[v.id].lp);
 $('#sumLine').textContent=tried.length?`최근 시도에서 완벽했던 구절 ${ok.length} / ${V.length} · 연습한 구절 ${tried.length}개`:'아직 기록이 없어요. 연습 탭에서 시작해 보세요.';
 $('#rows').innerHTML=V.map((v,i)=>{const s=S.stats[v.id]||{n:0,p:0,last:null,missed:{},streak:0};const ws=Object.entries(s.missed||{}).sort((a,b)=>b[1]-a[1]).slice(0,6);
-return `<div class="row"><h3>${esc(v.t)}<small>${esc(v.r)}</small></h3><div><div class="n">${s.n?`최근 ${s.last}점 · ${s.n}번 중 ${s.p}번 완벽${s.streak>1?` · ${s.streak}연속`:''}`:'아직 안 함'}</div><div class="meter"><i style="width:${s.last||0}%"></i></div></div>
+return `<div class="row"><h3>${esc(v.t)}<small>${esc(v.r)}</small></h3><div><div class="n">${s.n?`최근 ${s.last}점 · ${s.n}번 중 ${s.p}번 완벽${s.streak>1?` · ${s.streak}연속`:''}`:'아직 안 함'}${s.n?` · 다음 복습 ${dlabel(s.due)}`:''}</div><div class="meter"><i style="width:${s.last||0}%"></i></div></div>
 <div class="ws">${ws.length?ws.map(([w,c])=>`<em>${esc(w[0]==='+'?w.slice(1)+' (더 말함)':w)} ×${c}</em>`).join(''):`<span class="n">${s.n?'틀린 어절 없음':''}</span>`}</div><button class="btn go" data-i="${i}">이 구절 연습하기</button></div>`}).join('');
-document.querySelectorAll('.row .go').forEach(b=>b.onclick=()=>{document.querySelector('.tab[data-v=practice]').click();go(+b.dataset.i)});}
+document.querySelectorAll('.row .go').forEach(b=>b.onclick=()=>{R=null;document.querySelector('.tab[data-v=practice]').click();go(+b.dataset.i)});}
 let resetArm=null;$('#resetBtn').onclick=e=>{const b=e.currentTarget;if(!resetArm){b.textContent='정말 지울까요? 한 번 더 누르세요';resetArm=setTimeout(()=>{resetArm=null;b.textContent='기록 지우기'},3500);return}
-clearTimeout(resetArm);resetArm=null;b.textContent='기록 지우기';S.stats={};save();renderStats();renderChips()};
+clearTimeout(resetArm);resetArm=null;b.textContent='기록 지우기';S.stats={};S.days={};S.runs=[];S.qz={n:0,c:0};save();renderStats();renderQ()};
 
 /* 원문 */
-function renderTexts(){$('#vs').innerHTML=V.map((v,i)=>`<div class="vcard" data-i="${i}"><h3>${esc(v.t)} <span>${esc(v.r)}</span>${S.edits[v.id]?'<small>고친 원문</small>':''}</h3><p>${esc(txt(v))}</p><button class="btn ed">고치기</button></div>`).join('');
+function renderTexts(){$('#vs').innerHTML=V.map((v,i)=>`<div class="vcard" data-i="${i}"><h3>${esc(v.t)} <span>${esc(v.r)}</span>${S.edits[v.id]?'<small>고친 원문</small>':''}</h3><p>${esc(txt(v))}</p><p class="tip">주의할 점: ${esc(v.w)}</p><button class="btn ed">고치기</button></div>`).join('');
 document.querySelectorAll('.vcard .ed').forEach(b=>b.onclick=()=>{const c=b.closest('.vcard'),v=V[+c.dataset.i];
 c.querySelector('p').outerHTML=`<textarea>${esc(txt(v))}</textarea>`;b.outerHTML=`<div class="btns"><button class="btn pri sv">저장</button><button class="btn cc">취소</button>${S.edits[v.id]?'<button class="btn rs">사진 원문으로 되돌리기</button>':''}</div>`;
 c.querySelector('.sv').onclick=()=>{const t=c.querySelector('textarea').value.trim().replace(/\s+/g,' ');if(t&&t!==v.x)S.edits[v.id]=t;else delete S.edits[v.id];save();mask=null;renderTexts();renderQ()};
 c.querySelector('.cc').onclick=renderTexts;const rs=c.querySelector('.rs');if(rs)rs.onclick=()=>{delete S.edits[v.id];save();mask=null;renderTexts();renderQ()};});}
+
+/* 퀴즈 */
+let QZ=null,qzSes={n:0,c:0},qzLast=-1;
+function frag(v){const w=txt(v).split(/\s+/).filter(Boolean),n=Math.min(5,w.length),a=Math.floor(Math.random()*(w.length-n+1));
+return (a>0?'… ':'')+w.slice(a,a+n).join(' ')+(a+n<w.length?' …':'')}
+function others(k,key){const v=V[k],bk=v.r.split(' ')[0],ch=v.r.split(' ')[1].split(':')[0];
+return shuffle(V.map((x,i)=>i).filter(i=>i!==k)).map(i=>{const x=V[i];return{i,s:(x.r.split(' ')[0]===bk?1:0)+(x.r.split(' ')[1].split(':')[0]===ch?2:0)+Math.random()}}).sort((a,b)=>b.s-a.s).slice(0,3).map(o=>V[o.i][key])}
+function wordQ(k){const w=txt(V[k]).split(/\s+/).filter(Boolean);const idx=shuffle(w.map((x,i)=>i).filter(i=>norm(w[i]).length>=2))[0];
+const ans=norm(w[idx]),pool=[...new Set(V.flatMap(x=>txt(x).split(/\s+/)).map(norm))].filter(x=>x&&x!==ans);
+const last=ans.slice(-1),first=ans[0];
+const sim=shuffle(pool).map(x=>({x,s:(x.slice(-1)===last?2:0)+(x[0]===first?3:0)+(Math.abs(x.length-ans.length)<=1?1:0)})).sort((a,b)=>b.s-a.s).slice(0,3).map(o=>o.x);
+return{q:w.map((x,i)=>i===idx?'<span class="bl">'+esc(x)+'</span>':esc(x)).join(' '),small:true,a:ans,opts:sim,label:'빈칸 어절 고르기 · '+V[k].t}}
+function newQ(){const kind=$('#qzKind').value;let k;do{k=Math.floor(Math.random()*V.length)}while(k===qzLast&&V.length>1);qzLast=k;const v=V[k];
+const t=kind==='mix'?['ref','topic','t2r','r2t','word'][Math.floor(Math.random()*5)]:kind==='pair'?(Math.random()<.5?'t2r':'r2t'):kind;
+let q;if(t==='ref')q={q:esc(frag(v)),small:true,a:v.r,opts:others(k,'r'),label:'이 구절의 장절은?'};
+else if(t==='topic')q={q:esc(frag(v)),small:true,a:v.t,opts:others(k,'t'),label:'이 구절의 주제어는?'};
+else if(t==='t2r')q={q:esc(v.t),a:v.r,opts:others(k,'r'),label:'이 주제어의 장절은?'};
+else if(t==='r2t')q={q:esc(v.r),a:v.t,opts:others(k,'t'),label:'이 장절의 주제어는?'};
+else q=wordQ(k);
+QZ={k,a:q.a,done:false};$('#qzType').textContent=q.label;$('#qzQ').innerHTML=q.q;$('#qzQ').classList.toggle('small',!!q.small);
+$('#qzOpts').innerHTML=shuffle([q.a,...q.opts]).map(o=>`<button class="opt">${esc(o)}</button>`).join('');$('#qzMsg').innerHTML='';
+document.querySelectorAll('#qzOpts .opt').forEach(b=>b.onclick=()=>pick(b));}
+function pick(b){if(QZ.done)return;QZ.done=true;const ok=b.textContent===QZ.a,v=V[QZ.k];
+document.querySelectorAll('#qzOpts .opt').forEach(x=>{x.disabled=true;if(x.textContent===QZ.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+qzSes.n++;S.qz.n++;if(ok){qzSes.c++;S.qz.c++}save();$('#qzScore').textContent=`맞힘 ${qzSes.c} / ${qzSes.n}`;
+$('#qzMsg').innerHTML=`<b class="${ok?'ok':'no'}">${ok?'정답!':'아쉬워요.'}</b> ${esc(v.t)} · ${esc(v.r)}<span class="vt">${esc(txt(v))}</span>`;}
+$('#qzNext').onclick=newQ;$('#qzKind').onchange=newQ;
 
 renderQ();
 }
