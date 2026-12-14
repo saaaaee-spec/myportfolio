@@ -86,7 +86,7 @@ textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line
 .score span{font-size:17px}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .fact{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
-.fact.bad{border-color:var(--miss);color:var(--miss)}.fact.good{border-color:var(--ok);color:var(--ok)}
+.fact.bad{border-color:var(--miss);color:var(--miss)}.fact.warn{border-color:var(--xtra);color:var(--xtra);white-space:normal}.fact.good{border-color:var(--ok);color:var(--ok)}
 .diff{font:400 20px/2 "Gowun Batang",serif;word-break:keep-all;padding:12px 14px;border-radius:12px;background:var(--bg)}
 .diff .m{color:var(--miss);background:var(--missbg);text-decoration:underline wavy;text-underline-offset:5px;font-weight:700;border-radius:3px}
 .diff .x{color:var(--xtra);background:var(--xtrabg);text-decoration:line-through;border-radius:3px}
@@ -343,11 +343,33 @@ else{const sc=V.map((v,k)=>{const s=S.stats[v.id];return{k,s:s&&s.n?(s.lp?100+s.
 go(i);}
 
 /* 장절 인식 */
-const BOOKS={'잠언':'잠언','시편':'시편','마태복음':'마태복음','마태':'마태복음'};
-function splitRef(s){const m=s.match(/(잠언|시편|마태\s*복음|마태)[\s,]*((?:\d+\s*(?:장|편|절|:|：|에서|부터|까지|~|-|–|,|\.|\s)*)+)/);
-if(!m)return{body:s,ref:null};return{body:s.replace(m[0],' '),ref:{book:BOOKS[m[1].replace(/\s/g,'')],nums:(m[2].match(/\d+/g)||[]).map(Number)}};}
-function refText(r){return r.book+' '+r.nums.join(r.nums.length>2?'·':':')}
-function refOk(r,v){const b=v.r.split(' ')[0],n=(v.r.match(/\d+/g)||[]).map(Number);return r.book===b&&r.nums.join()===n.join()}
+/* 받아 적은 글에서 장절 찾기: 한글 숫자(이십사)를 숫자로 바꾸고, 숫자 묶음을 찾은 뒤,
+   바로 앞의 책 이름은 자모 단위로 비슷한지 비교해서(잠원, 참언, 마테복음 등) 알아봅니다. */
+const KN={'일':1,'이':2,'삼':3,'사':4,'오':5,'육':6,'륙':6,'칠':7,'팔':8,'구':9};
+const k2n=w=>{let t=0,c=0;for(const ch of w){if(ch==='십'){t+=(c||1)*10;c=0}else if(ch==='백'){t+=(c||1)*100;c=0}else c=KN[ch]}return t+c};
+const numify=s=>s.replace(/[일이삼사오육륙칠팔구십백]+(?=\s*(?:장|편|절|에서|부터|까지))/g,m=>String(k2n(m)));
+const jamo=s=>[...s].flatMap(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?[Math.floor(k/588),21+Math.floor(k%588/28),k%28?50+k%28:null].filter(x=>x!==null):[c]});
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const BK=[['잠언',2],['시편',2],['마태복음',3],['마태',1]];
+function guessBook(pre){const t=pre.replace(/\s+/g,'').replace(/제$/,'');let best=null;
+for(const [b,tol] of BK)for(let L=b.length-1;L<=b.length+1;L++){if(L<1||L>t.length)continue;const d=lev(jamo(t.slice(-L)),jamo(b));
+if(d<=tol&&(!best||d<best.d||(d===best.d&&L>best.L)))best={book:b==='마태'?'마태복음':b,d,L}}
+if(!best)return null;let n=0,i=pre.length;while(i>0&&n<best.L){i--;if(!/\s/.test(pre[i]))n++}return{book:best.book,start:i}}
+const GAP=/^[\s장편절:：~\-–,.·의에서부터까지과와및제]*$/;
+function splitRef(raw){const s=numify(raw),runs=[...s.matchAll(/\d+/g)];if(!runs.length)return{body:raw,ref:null};
+const cl=[];for(const m of runs){const last=cl[cl.length-1],gap=last?s.slice(last.end,m.index):'';
+if(last&&gap.length<=12&&GAP.test(gap)){last.end=m.index+m[0].length;last.nums.push(+m[0])}else cl.push({start:m.index,end:m.index+m[0].length,nums:[+m[0]]})}
+const c=cl.reduce((a,b)=>b.nums.length>=a.nums.length?b:a);
+let end=c.end;const tr=s.slice(end).match(/^[\s절까지.]*(?:말씀(?:입니다|이에요)?)?/);end+=tr?tr[0].length:0;
+let start=c.start;const pm=s.slice(0,start).match(/제\s*$/);if(pm)start-=pm[0].length;
+const g=guessBook(s.slice(0,start));if(g)start=g.start;
+let nums=c.nums;if(nums.length===4&&nums[0]===nums[2])nums=[nums[0],nums[1],nums[3]];
+return{body:s.slice(0,start)+' '+s.slice(end),ref:{book:g?g.book:null,nums}}}
+function stripTopic(body,v){const re=new RegExp('^\\s*'+[...v.t.replace(/\s/g,'')].join('\\s*')+'[\\s,.:]*');return body.replace(re,'')}
+function refText(r){const n=r.nums;return (r.book||'(책 이름 없음)')+' '+(n.length===2?n[0]+':'+n[1]:n.length===3?n[0]+':'+n[1]+'-'+n[2]:n.join(' · '))}
+function refCheck(r,v){const b=v.r.split(' ')[0],n=(v.r.match(/\d+/g)||[]).map(Number);
+if(r.nums.join()!==n.join())return 'bad';if(!r.book)return 'nobook';return r.book===b?'ok':'bad'}
 
 /* 글자 비교 */
 const STRIP=/[.,!?·"'“”‘’()\[\]~\-–:;。、…]/;
@@ -360,8 +382,9 @@ while(i<n)ops.push(['d',i++]);while(j<m)ops.push(['i',j++]);return ops}
 function grade(){const v=V[cur],raw=$('#ans').value.trim();
 if(!raw){$('#result').innerHTML='<p class="note warn">먼저 마이크를 누르고 말하거나 직접 적어 주세요.</p>';return}
 const first=!(R&&R.res[R.i]);
-let body=raw,rOk=null,rGot=null;
-if(S.set.ref){const s=splitRef(raw);body=s.body;rGot=s.ref;rOk=s.ref?refOk(s.ref,v):false}
+let body=raw,rOk=null,rGot=null,rSt='';
+if(S.set.ref){const s=splitRef(raw);body=s.body;rGot=s.ref;rSt=s.ref?refCheck(s.ref,v):'none';rOk=rSt==='ok'||rSt==='nobook'}
+body=stripTopic(body,v);
 const o=prep(txt(v)),u=prep(body),ops=lcs(o.ch,u.ch);
 let eq=0,miss=0,xtra=0,last=-1,prev='',sub=false,html='',run='',cls='',ex='';const bad=new Set(),extras=[];
 const flush=()=>{if(run)html+=cls?`<span class="${cls}">${esc(run)}</span>`:esc(run);run=''};
@@ -399,7 +422,7 @@ if(h==='ladder'){const l=ladOf(v);if(perfect){if(l<4){s.ld=l+1;lvMsg=`<div class
 else lvMsg='<div class="lvmsg">힌트 없이 통과! 이 구절의 사다리를 끝까지 올랐어요.<button class="btn" id="lvNext">한 번 더</button></div>'}
 else lvMsg=`<div class="lvmsg stay">${LAD[l]} 단계를 한 번 더 해 보세요.<button class="btn" id="lvNext">다시 하기</button></div>`}
 if(lvMsg)save();}
-let rf='';if(S.set.ref)rf=rOk?`<span class="fact good">장절 맞음 · ${esc(v.r)}</span>`:rGot?`<span class="fact bad">장절 틀림 · 들은 것: ${esc(refText(rGot))} → 정답: ${esc(v.r)}</span>`:`<span class="fact bad">장절을 못 들었어요 · 정답: ${esc(v.r)}</span>`;
+let rf='';if(S.set.ref)rf=rSt==='nobook'?`<span class="fact warn">장절 숫자 맞음 · 책 이름은 받아 적히지 않았어요 (${esc(v.r.split(' ')[0])})</span>`:rOk?`<span class="fact good">장절 맞음 · ${esc(v.r)}</span>`:rGot?`<span class="fact bad">장절 틀림 · 들은 것: ${esc(refText(rGot))} → 정답: ${esc(v.r)}</span>`:`<span class="fact bad">장절을 못 들었어요 · 정답: ${esc(v.r)}</span>`;
 $('#result').innerHTML=`<div class="score"><b class="${perfect?'perfect':''}">${acc}점</b><span>${perfect?'한 글자도 틀리지 않았어요!':miss||xtra?'아래 표시된 곳을 확인하세요.':'본문은 완벽해요. 장절을 확인하세요.'}</span></div>
 <div class="facts"><span class="fact ${miss?'bad':'good'}">빠뜨리거나 틀린 원문 글자 ${miss}</span><span class="fact ${xtra?'bad':'good'}">잘못 말했거나 더 말한 글자 ${xtra}</span>${rf}${s.streak>1?`<span class="fact good">${s.streak}번 연속 완벽</span>`:''}</div>
 ${lvMsg}
